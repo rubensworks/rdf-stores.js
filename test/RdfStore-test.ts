@@ -2798,8 +2798,19 @@ describe('RdfStore', () => {
       expect(RdfStore.createDefault().features.indexDistinctObjectCounts).toBe(true);
     });
 
-    it('can not count distinct objects of predicates for ordered stores', () => {
-      expect(RdfStore.createOrdered().features.indexDistinctObjectCounts).toBe(false);
+    it('can count distinct objects of predicates for ordered stores', () => {
+      expect(RdfStore.createOrdered().features.indexDistinctObjectCounts).toBe(true);
+    });
+
+    each([
+      [[ 'graph', 'object', 'predicate', 'subject' ], true ],
+      [[ 'graph', 'object', 'subject', 'predicate' ], false ],
+      [[ 'graph', 'predicate', 'subject', 'object' ], false ],
+    ]).describe('for a sorted-blocks index ordered as %s', (order, expected) => {
+      it(`can count distinct objects of predicates: ${expected}`, () => {
+        expect(RdfStore.createOrdered({ indexCombinations: [ order ]}).features.indexDistinctObjectCounts)
+          .toBe(expected);
+      });
     });
 
     each([

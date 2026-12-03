@@ -121,6 +121,16 @@ export interface IRdfStoreIndex<TE, TV> {
    */
   countDistinctTerms?: (matchTerms: boolean[], filterTerms?: EncodedQuadTerms<TE | undefined>) => number;
   /**
+   * Like {@link #countTerms}, for filters that bind a prefix of the component order and one further component,
+   * but counts for all terms of that component at once, and keeps those counts until the index changes.
+   * This is only worth it for a component with few distinct terms, such as the predicate.
+   * Present on indexes that support it.
+   * @param matchTerms An array of booleans indicating which terms to match.
+   * @param filterTerms Encoded terms to filter by, ordered in the component order of this index.
+   * @return The count, or undefined if the filters do not have this shape.
+   */
+  countTermsInBulk?: (matchTerms: boolean[], filterTerms: EncodedQuadTerms<TE | undefined>) => number | undefined;
+  /**
    * Like {@link #findTerms}, but produces every distinct array of terms once,
    * also when the matched terms leave out a level that is not filtered.
    * Present on indexes that can do this faster than deduplicating the results of {@link #findTerms}.

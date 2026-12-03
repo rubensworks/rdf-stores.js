@@ -101,8 +101,13 @@ export class RdfStore<TE = any, TQ extends RDF.BaseQuad = RDF.Quad> implements R
         new TermOrder(<ITermDictionary<number>> <unknown> options.dictionary, options.termComparator),
     });
     this.indexesWrappedComponentOrders = this.indexesWrapped.map(indexThis => indexThis.componentOrder);
-    this.features.indexDistinctObjectCounts = this.indexesWrappedComponentOrders.some(order => order[2] === 'object' &&
-      order.slice(0, 2).includes('graph') && order.slice(0, 2).includes('predicate'));
+    // Distinct objects of a predicate can be read off an index that orders them after the graph and predicate,
+    // or counted for all predicates at once, see RdfStore#countDistinctTermsInBulk.
+    this.features.indexDistinctObjectCounts = this.indexesWrapped.some(({ componentOrder, index }) =>
+      (componentOrder[2] === 'object' && componentOrder.slice(0, 2).includes('graph') &&
+        componentOrder.slice(0, 2).includes('predicate')) ||
+      (index.countTermsInBulk !== undefined && componentOrder[0] === 'graph' && componentOrder[1] === 'object' &&
+        componentOrder[2] === 'predicate'));
     this.indexNodes = options.indexNodes ? new Map() : undefined;
     this.features.indexNodes = Boolean(options.indexNodes);
     this.indexesSupportQuotedPatterns = Boolean(this.dictionary.features.quotedTriples) &&
@@ -920,6 +925,11 @@ export class RdfStore<TE = any, TQ extends RDF.BaseQuad = RDF.Quad> implements R
     terms: QuadTermName[],
     filters?: (RDF.Term | undefined)[],
   ): number {
+    const countInBulk = this.countDistinctTermsInBulk(terms, filters);
+    if (countInBulk !== undefined) {
+      return countInBulk;
+    }
+
     // Determine the best index for this pattern, taking into account the components the filters bind,
     // as those must be matched before the counted terms can be read off the index
     const bestIndex = getBestIndexTerms(this.indexesWrappedComponentOrders, terms, filters);
@@ -960,6 +970,40 @@ export class RdfStore<TE = any, TQ extends RDF.BaseQuad = RDF.Quad> implements R
 
     // Call the best index's count method
     return indexWrapped.index.countTerms(matchTerms, filterTermsEncoded);
+  }
+
+  /**
+   * Count the distinct terms of one component among the quads of a predicate in a graph, if no index orders that
+   * component right after the graph and predicate, but one orders the predicate right after the graph and that
+   * component, and can count in bulk. That index then counts them for all predicates at once, which is cheaper than
+   * deduplicating them for every predicate, and keeps those counts until the store changes.
+   * @param terms An array of quad term names
+   * @param filters An optional array of quad components that must be matched.
+   * @return The count, or undefined if this does not apply.
+   */
+  protected countDistinctTermsInBulk(terms: QuadTermName[], filters?: (RDF.Term | undefined)[]): number | undefined {
+    if (!filters?.[1] || !filters[3] || filters[0] !== undefined || filters[2] !== undefined) {
+      return undefined;
+    }
+    const counted = terms.find(term => term !== 'graph' && term !== 'predicate');
+    if (!counted || terms.some(term => term !== counted && term !== 'graph' && term !== 'predicate')) {
+      return undefined;
+    }
+    if (this.indexesWrappedComponentOrders.some(order => order[2] === counted && order.slice(0, 2).includes('graph') &&
+      order.slice(0, 2).includes('predicate'))) {
+      return undefined;
+    }
+    const indexWrapped = this.indexesWrapped.find(({ componentOrder, index }) => index.countTermsInBulk &&
+      componentOrder[0] === 'graph' && componentOrder[1] === counted && componentOrder[2] === 'predicate');
+    if (!indexWrapped) {
+      return undefined;
+    }
+    const graph = this.dictionary.encodeOptional(filters[3]);
+    const predicate = this.dictionary.encodeOptional(filters[1]);
+    if (graph === undefined || predicate === undefined) {
+      return 0;
+    }
+    return indexWrapped.index.countTermsInBulk!([ true, true, true ], [ graph, undefined, predicate, undefined ]);
   }
 
   /**

@@ -626,7 +626,7 @@ but with a different index type and index combinations:
 | Skipping ahead in results                    | Not supported                               | [`seekTo`](#resultorder-and-seekto)                                 |
 | Looking up a single quad                     | Faster                                      | 1.2 to 1.3 times slower                                            |
 | Counting quads of a pattern                  | Walks the matching maps                     | A few binary searches for bound prefixes                           |
-| Finding and counting distinct terms          | Read off map sizes                          | Caches counts until the store changes, so repeated counts are faster. Finding is about as fast for one component, and 2 times slower for two |
+| Finding and counting distinct terms          | Read off map sizes                          | Caches counts until the store changes, so repeated counts are faster, and counts the distinct objects of all predicates in one pass over `GOPS`. Finding is about as fast for one component, and 2 times slower for two |
 | Quoted triples                               | Supported                                   | Supported                                                          |
 
 With both sets, the bound components of any pattern are a prefix of one of the indexes, so every pattern is a range in an index.
