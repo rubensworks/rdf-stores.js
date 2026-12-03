@@ -68,6 +68,7 @@ export class RdfStore<TE = any, TQ extends RDF.BaseQuad = RDF.Quad> implements R
     indexNodes: false,
     indexDistinctTerms: true,
     indexDistinctObjectCounts: false,
+    indexDistinctSubjectCounts: false,
   };
 
   private readonly indexNodes: Map<TE, EncodedTermSet<TE>> | undefined;
@@ -101,13 +102,8 @@ export class RdfStore<TE = any, TQ extends RDF.BaseQuad = RDF.Quad> implements R
         new TermOrder(<ITermDictionary<number>> <unknown> options.dictionary, options.termComparator),
     });
     this.indexesWrappedComponentOrders = this.indexesWrapped.map(indexThis => indexThis.componentOrder);
-    // Distinct objects of a predicate can be read off an index that orders them after the graph and predicate,
-    // or counted for all predicates at once, see RdfStore#countDistinctTermsInBulk.
-    this.features.indexDistinctObjectCounts = this.indexesWrapped.some(({ componentOrder, index }) =>
-      (componentOrder[2] === 'object' && componentOrder.slice(0, 2).includes('graph') &&
-        componentOrder.slice(0, 2).includes('predicate')) ||
-      (index.countTermsInBulk !== undefined && componentOrder[0] === 'graph' && componentOrder[1] === 'object' &&
-        componentOrder[2] === 'predicate'));
+    this.features.indexDistinctObjectCounts = this.canCountDistinctTermsOfPredicates('object');
+    this.features.indexDistinctSubjectCounts = this.canCountDistinctTermsOfPredicates('subject');
     this.indexNodes = options.indexNodes ? new Map() : undefined;
     this.features.indexNodes = Boolean(options.indexNodes);
     this.indexesSupportQuotedPatterns = Boolean(this.dictionary.features.quotedTriples) &&
@@ -970,6 +966,21 @@ export class RdfStore<TE = any, TQ extends RDF.BaseQuad = RDF.Quad> implements R
 
     // Call the best index's count method
     return indexWrapped.index.countTerms(matchTerms, filterTermsEncoded);
+  }
+
+  /**
+   * Check if the distinct terms of the given component of a predicate can be counted without iterating over all
+   * quads of that predicate.
+   * They can be read off an index that orders them after the graph and predicate,
+   * or counted for all predicates at once, see RdfStore#countDistinctTermsInBulk.
+   * @param counted The component to count.
+   */
+  protected canCountDistinctTermsOfPredicates(counted: QuadTermName): boolean {
+    return this.indexesWrapped.some(({ componentOrder, index }) =>
+      (componentOrder[2] === counted && componentOrder.slice(0, 2).includes('graph') &&
+        componentOrder.slice(0, 2).includes('predicate')) ||
+      (index.countTermsInBulk !== undefined && componentOrder[0] === 'graph' && componentOrder[1] === counted &&
+        componentOrder[2] === 'predicate'));
   }
 
   /**

@@ -1041,6 +1041,20 @@ describe('RdfStore with ordered indexes', () => {
       expect(countTermsInBulk).not.toHaveBeenCalled();
     });
 
+    it('counts distinct subjects of all predicates at once from an index ordering predicates after subjects', () => {
+      const gspo = RdfStore.createOrdered({ indexCombinations: [[ 'graph', 'subject', 'predicate', 'object' ]]});
+      for (const quad of store.readQuads()) {
+        gspo.addQuad(quad);
+      }
+      const countGroupsByTerm = jest.spyOn(<any> gspo.indexesWrapped[0].index, 'countGroupsByTerm');
+      for (let i = 0; i < 3; i++) {
+        const predicateFilters = [ undefined, DF.namedNode(`ex:p${i}`), undefined, DF.defaultGraph() ];
+        expect(gspo.countDistinctTerms([ 'subject' ], predicateFilters))
+          .toBe(reference.countDistinctTerms([ 'subject' ], predicateFilters));
+      }
+      expect(countGroupsByTerm).toHaveBeenCalledTimes(1);
+    });
+
     it('does not share cached counts with non-distinct counts of the same arguments', () => {
       const index = <RdfStoreIndexSortedBlocks> store.indexesWrapped[1].index;
       const filterTerms = [ store.dictionary.encode(DF.defaultGraph()), store.dictionary.encode(p1) ];
