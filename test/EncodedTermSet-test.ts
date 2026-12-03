@@ -127,7 +127,7 @@ describe('EncodedTermSet', () => {
       expect([ ...set ].slice(4095, 4099)).toEqual([ 4095, 5000, 10_000, 'a' ]);
     });
 
-    it('keeps far indexes in a set', () => {
+    it('keeps far indexes outside the bitset', () => {
       set.add(10_000_000);
       expect((<any> set).bitset.words).toHaveLength(128);
       expect(set.size).toBe(4099);
@@ -151,7 +151,10 @@ describe('EncodedTermSet', () => {
 
     it('produces nothing more once the iteration is closed', () => {
       const iterator = set[Symbol.iterator]();
-      expect(iterator.next()).toEqual({ value: 0, done: false });
+      for (let index = 0; index < 4096; index++) {
+        iterator.next();
+      }
+      expect(iterator.next()).toEqual({ value: 'a', done: false });
       expect(iterator.return!()).toEqual({ value: undefined, done: true });
       expect(iterator.next()).toEqual({ value: undefined, done: true });
     });
@@ -166,36 +169,6 @@ describe('EncodedTermSet', () => {
       }
       expect(terms).toHaveLength(4099);
       expect(terms[4096]).toBe(4097);
-    });
-  });
-
-  describe('with a small maximum chunk size', () => {
-    beforeEach(() => {
-      set = new EncodedTermSet(2);
-    });
-
-    it('keeps terms in insertion order across chunks', () => {
-      for (const term of [ 'a', 'b', 'c', 'd', 'e' ]) {
-        set.add(term);
-      }
-      expect(set.size).toBe(5);
-      expect([ ...set ]).toEqual([ 'a', 'b', 'c', 'd', 'e' ]);
-    });
-
-    it('ignores terms that are present in an earlier chunk', () => {
-      for (const term of [ 'a', 'b', 'c', 'a', 'b' ]) {
-        set.add(term);
-      }
-      expect(set.size).toBe(3);
-    });
-
-    it('deletes terms from any chunk', () => {
-      for (const term of [ 'a', 'b', 'c' ]) {
-        set.add(term);
-      }
-      expect(set.delete('c')).toBe(true);
-      expect(set.delete('a')).toBe(true);
-      expect([ ...set ]).toEqual([ 'b' ]);
     });
   });
 });

@@ -41,18 +41,11 @@ interface IBitset {
  * With a bitset, the terms in the bitset are produced first, in ascending order.
  */
 export class EncodedTermSet<TE> implements Iterable<TE> {
-  private readonly termsOutsideBitset: BigSet<TE>;
+  private readonly termsOutsideBitset = new BigSet<TE>();
   private bitset: IBitset | undefined;
-  // While there is no bitset: the number of indexes outside of it, and the largest one.
-  private indexCountOutsideBitset = 0;
-  private maxIndexOutsideBitset = -1;
-
-  /**
-   * @param maxChunkSize The number of terms outside the bitset after which a next Set is started.
-   */
-  public constructor(maxChunkSize?: number) {
-    this.termsOutsideBitset = new BigSet(undefined, maxChunkSize);
-  }
+  // While there is no bitset: the number of indexes, and the largest one.
+  private indexCount = 0;
+  private maxIndex = -1;
 
   /**
    * The number of terms in this set.
@@ -83,11 +76,10 @@ export class EncodedTermSet<TE> implements Iterable<TE> {
     }
     this.termsOutsideBitset.add(term);
     if (!bitset && isIndex(term)) {
-      this.indexCountOutsideBitset++;
-      this.maxIndexOutsideBitset = Math.max(this.maxIndexOutsideBitset, term);
-      if (this.indexCountOutsideBitset >= MIN_BITSET_INDEXES &&
-        this.maxIndexOutsideBitset < this.indexCountOutsideBitset * MAX_BITS_PER_INDEX) {
-        this.bitset = { words: new Uint32Array(Math.ceil((this.maxIndexOutsideBitset + 1) / 32)), size: 0 };
+      this.indexCount++;
+      this.maxIndex = Math.max(this.maxIndex, term);
+      if (this.indexCount >= MIN_BITSET_INDEXES && this.maxIndex < this.indexCount * MAX_BITS_PER_INDEX) {
+        this.bitset = { words: new Uint32Array(Math.ceil((this.maxIndex + 1) / 32)), size: 0 };
         this.moveIndexesToBitset(this.bitset);
       }
     }
@@ -113,13 +105,14 @@ export class EncodedTermSet<TE> implements Iterable<TE> {
     }
     const deleted = this.termsOutsideBitset.delete(term);
     if (deleted && !bitset && isIndex(term)) {
-      this.indexCountOutsideBitset--;
+      this.indexCount--;
     }
     return deleted;
   }
 
   public [Symbol.iterator](): Iterator<TE> {
-    return new EncodedTermSetIterator(this.bitset, this.termsOutsideBitset.values());
+    const termsOutsideBitset = this.termsOutsideBitset.values();
+    return this.bitset ? new EncodedTermSetIterator(this.bitset, termsOutsideBitset) : termsOutsideBitset;
   }
 
   /**
@@ -144,13 +137,14 @@ export class EncodedTermSet<TE> implements Iterable<TE> {
    * @param bitset The bitset.
    */
   private moveIndexesToBitset(bitset: IBitset): void {
-    for (const term of this.termsOutsideBitset) {
+    // eslint-disable-next-line unicorn/no-array-for-each -- A BigSet is not an array, and iterates faster this way.
+    this.termsOutsideBitset.forEach((term) => {
       if (isIndex(term) && term < bitset.words.length * 32) {
         this.termsOutsideBitset.delete(term);
         bitset.words[term >>> 5] |= 1 << (term & 31);
         bitset.size++;
       }
-    }
+    });
   }
 }
 
@@ -163,7 +157,11 @@ class EncodedTermSetIterator<TE> implements Iterator<TE> {
   private word = -1;
   private value = 0;
 
-  public constructor(bitset: IBitset | undefined, termsOutsideBitset: Generator<TE, void, unknown>) {
+  /**
+   * @param bitset The bitset to produce the terms of first.
+   * @param termsOutsideBitset The iterator of the terms outside the bitset, to produce next.
+   */
+  public constructor(bitset: IBitset, termsOutsideBitset: Generator<TE, void, unknown>) {
     this.bitset = bitset;
     this.termsOutsideBitset = termsOutsideBitset;
   }
