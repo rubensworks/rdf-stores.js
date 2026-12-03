@@ -41,11 +41,18 @@ interface IBitset {
  * With a bitset, the terms in the bitset are produced first, in ascending order.
  */
 export class EncodedTermSet<TE> implements Iterable<TE> {
-  private readonly termsOutsideBitset = new BigSet<TE>();
+  private readonly termsOutsideBitset: BigSet<TE>;
   private bitset: IBitset | undefined;
   // While there is no bitset: the number of indexes, and the largest one.
   private indexCount = 0;
   private maxIndex = -1;
+
+  /**
+   * @param maxChunkSize The number of terms outside the bitset after which a next Set is started.
+   */
+  public constructor(maxChunkSize?: number) {
+    this.termsOutsideBitset = new BigSet(undefined, maxChunkSize);
+  }
 
   /**
    * The number of terms in this set.

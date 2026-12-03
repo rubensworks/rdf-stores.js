@@ -171,4 +171,45 @@ describe('EncodedTermSet', () => {
       expect(terms[4096]).toBe(4097);
     });
   });
+
+  describe('with a small maximum chunk size', () => {
+    beforeEach(() => {
+      set = new EncodedTermSet(2);
+    });
+
+    it('spreads terms over chunks in insertion order', () => {
+      for (const term of [ 'a', 'b', 'c', 'd', 'e' ]) {
+        set.add(term);
+      }
+      expect((<any> set).termsOutsideBitset.chunks).toHaveLength(3);
+      expect(set.size).toBe(5);
+      expect([ ...set ]).toEqual([ 'a', 'b', 'c', 'd', 'e' ]);
+    });
+
+    it('ignores terms that are present in an earlier chunk', () => {
+      for (const term of [ 'a', 'b', 'c', 'a', 'b' ]) {
+        set.add(term);
+      }
+      expect(set.size).toBe(3);
+    });
+
+    it('deletes terms from any chunk', () => {
+      for (const term of [ 'a', 'b', 'c' ]) {
+        set.add(term);
+      }
+      expect(set.delete('c')).toBe(true);
+      expect(set.delete('a')).toBe(true);
+      expect([ ...set ]).toEqual([ 'b' ]);
+    });
+
+    it('moves indexes from every chunk to a bitset', () => {
+      set.add('a');
+      for (const term of range(0, 4096).reverse()) {
+        set.add(term);
+      }
+      expect((<any> set).termsOutsideBitset.size).toBe(1);
+      expect(set.size).toBe(4097);
+      expect([ ...set ]).toEqual([ ...range(0, 4096), 'a' ]);
+    });
+  });
 });
