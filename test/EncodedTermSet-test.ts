@@ -136,7 +136,7 @@ describe('EncodedTermSet', () => {
       expect(set.size).toBe(4098);
     });
 
-    it('moves indexes from the sets to a grown bitset', () => {
+    it('moves indexes outside the bitset to a grown bitset', () => {
       set.add(300_000);
       expect([ ...set ].slice(-1)).toEqual([ 300_000 ]);
       for (const term of range(4096, 8192)) {
@@ -147,6 +147,13 @@ describe('EncodedTermSet', () => {
       expect((<any> set).bitset.words.length).toBeGreaterThan(400_000 / 32);
       expect(set.size).toBe(8196);
       expect([ ...set ].slice(-4)).toEqual([ 300_000, 400_000, 'a', -1 ]);
+    });
+
+    it('produces nothing more once the iteration is closed', () => {
+      const iterator = set[Symbol.iterator]();
+      expect(iterator.next()).toEqual({ value: 0, done: false });
+      expect(iterator.return!()).toEqual({ value: undefined, done: true });
+      expect(iterator.next()).toEqual({ value: undefined, done: true });
     });
 
     it('produces indexes added while iterating', () => {
@@ -162,28 +169,27 @@ describe('EncodedTermSet', () => {
     });
   });
 
-  describe('with a small maximum set size', () => {
+  describe('with a small maximum chunk size', () => {
     beforeEach(() => {
       set = new EncodedTermSet(2);
     });
 
-    it('starts a next set when a set is full', () => {
+    it('keeps terms in insertion order across chunks', () => {
       for (const term of [ 'a', 'b', 'c', 'd', 'e' ]) {
         set.add(term);
       }
-      expect((<any> set).sets).toHaveLength(3);
       expect(set.size).toBe(5);
       expect([ ...set ]).toEqual([ 'a', 'b', 'c', 'd', 'e' ]);
     });
 
-    it('ignores terms that are present in an earlier set', () => {
+    it('ignores terms that are present in an earlier chunk', () => {
       for (const term of [ 'a', 'b', 'c', 'a', 'b' ]) {
         set.add(term);
       }
       expect(set.size).toBe(3);
     });
 
-    it('deletes terms from any set', () => {
+    it('deletes terms from any chunk', () => {
       for (const term of [ 'a', 'b', 'c' ]) {
         set.add(term);
       }

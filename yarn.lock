@@ -2225,6 +2225,11 @@ bcrypt-pbkdf@^1.0.0:
   dependencies:
     tweetnacl "^0.14.3"
 
+big-collections@^1.0.1:
+  version "1.0.1"
+  resolved "https://registry.yarnpkg.com/big-collections/-/big-collections-1.0.1.tgz#4201687e5c463434b5440e52732c8208c3c3d35a"
+  integrity sha512-ZTw1LHOHNJbUxyfAJnJMOhWw2FgDh5X5azuHRCHp3lt5k2Gir+vf5lqBcF1oa/O1CJUkMEmX79u+AJFhtIzLpw==
+
 boolbase@^1.0.0:
   version "1.0.0"
   resolved "https://registry.yarnpkg.com/boolbase/-/boolbase-1.0.0.tgz#68dff5fbe60c51eb37725ea9e3ed310dcc1e776e"
