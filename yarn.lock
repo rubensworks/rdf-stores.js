@@ -2225,10 +2225,9 @@ bcrypt-pbkdf@^1.0.0:
   dependencies:
     tweetnacl "^0.14.3"
 
-big-collections@^1.0.1:
+"big-collections@https://github.com/comunica/big-collections#c0b19e1afac0447d884f3b2dcd5ca2fe907e8cf7":
   version "1.0.1"
-  resolved "https://registry.yarnpkg.com/big-collections/-/big-collections-1.0.1.tgz#4201687e5c463434b5440e52732c8208c3c3d35a"
-  integrity sha512-ZTw1LHOHNJbUxyfAJnJMOhWw2FgDh5X5azuHRCHp3lt5k2Gir+vf5lqBcF1oa/O1CJUkMEmX79u+AJFhtIzLpw==
+  resolved "https://github.com/comunica/big-collections#c0b19e1afac0447d884f3b2dcd5ca2fe907e8cf7"
 
 boolbase@^1.0.0:
   version "1.0.0"
