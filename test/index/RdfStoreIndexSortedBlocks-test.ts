@@ -422,6 +422,42 @@ describe('RdfStoreIndexSortedBlocks', () => {
     const never = DF.namedNode('ex:never');
     expect(index.get([ never, never, never, never ])).toBeUndefined();
   });
+
+  it('counts groups in bulk like one term at a time', () => {
+    for (let i = 0; i < 3000; i++) {
+      const quad = randomQuad();
+      index.set(quad, true);
+      reference.set(quad, true);
+    }
+    const quads = [ ...index.findEncoded([ undefined, undefined, undefined, undefined ], <any> []) ];
+    for (const [ leading, level, length ] of [[ 0, 1, 2 ], [ 0, 2, 3 ], [ 1, 2, 3 ], [ 1, 3, 4 ], [ 2, 3, 4 ]]) {
+      const matchTerms = Array.from({ length }, () => true);
+      for (let i = 0; i < 20; i++) {
+        const quad = quads[Math.floor(next() * quads.length)];
+        const filterTerms: (number | undefined)[] = [ undefined, undefined, undefined, undefined ];
+        for (let j = 0; j < leading; j++) {
+          filterTerms[j] = quad[j];
+        }
+        filterTerms[level] = quad[level];
+        expect(index.countTermsInBulk(matchTerms, filterTerms)).toBe(reference.countTerms(matchTerms, filterTerms));
+      }
+    }
+  });
+
+  it('counts nothing in bulk for unknown terms or an empty index', () => {
+    const unknown = dictionary.encode(DF.namedNode('ex:unknown'));
+    expect(index.countTermsInBulk([ true, true, true ], [ undefined, undefined, unknown ])).toBe(0);
+    index.set(randomQuad(), true);
+    expect(index.countTermsInBulk([ true, true, true ], [ unknown, undefined, unknown ])).toBe(0);
+    expect(index.countTermsInBulk([ true, true, true ], [ undefined, undefined, unknown ])).toBe(0);
+  });
+
+  it('does not count in bulk for filters that do not bind a prefix and one more level', () => {
+    const term = dictionary.encode(DF.namedNode('ex:term'));
+    expect(index.countTermsInBulk([ true ], [ undefined, undefined, term ])).toBeUndefined();
+    expect(index.countTermsInBulk([ true, true, true ], [ term, undefined, undefined ])).toBeUndefined();
+    expect(index.countTermsInBulk([ true, true, true ], [ undefined, term, term ])).toBeUndefined();
+  });
 });
 
 describe('RdfStoreIndexSortedBlocks with quoted triples', () => {
@@ -945,23 +981,78 @@ describe('RdfStore with ordered indexes', () => {
       expect(store.countDistinctTerms([ 'graph', 'predicate', 'object' ], filters)).toBe(53);
     });
 
-    it('counts them from the index that has the filtered components first', () => {
-      const index = <RdfStoreIndexSortedBlocks> store.indexesWrapped[1].index;
-      const countDistinctTerms = jest.spyOn(index, 'countDistinctTerms');
-      expect(store.countDistinctTerms([ 'object' ], filters)).toBe(53);
-      expect(countDistinctTerms).toHaveBeenCalledTimes(1);
+    it('counts them for all predicates at once from the index that orders predicates after objects', () => {
+      const gpso = <RdfStoreIndexSortedBlocks> store.indexesWrapped[1].index;
+      const gops = <RdfStoreIndexSortedBlocks> store.indexesWrapped[2].index;
+      const countDistinctTerms = jest.spyOn(gpso, 'countDistinctTerms');
+      const countGroupsByTerm = jest.spyOn(<any> gops, 'countGroupsByTerm');
+      for (let i = 0; i < 3; i++) {
+        const predicateFilters = [ undefined, DF.namedNode(`ex:p${i}`), undefined, DF.defaultGraph() ];
+        expect(store.countDistinctTerms([ 'graph', 'predicate', 'object' ], predicateFilters))
+          .toBe(reference.countDistinctTerms([ 'graph', 'predicate', 'object' ], predicateFilters));
+      }
+      expect(countDistinctTerms).not.toHaveBeenCalled();
+      expect(countGroupsByTerm).toHaveBeenCalledTimes(1);
     });
 
     it('caches counts until the store changes', () => {
-      const index = <RdfStoreIndexSortedBlocks> store.indexesWrapped[1].index;
-      const seekKey = jest.spyOn(index, 'seekKey');
+      const index = <RdfStoreIndexSortedBlocks> store.indexesWrapped[2].index;
+      const countGroupsByTerm = jest.spyOn(<any> index, 'countGroupsByTerm');
       expect(store.countDistinctTerms([ 'object' ], filters)).toBe(53);
-      const seeks = seekKey.mock.calls.length;
       expect(store.countDistinctTerms([ 'object' ], filters)).toBe(53);
-      expect(seekKey).toHaveBeenCalledTimes(seeks);
+      expect(countGroupsByTerm).toHaveBeenCalledTimes(1);
       store.addQuad(DF.quad(DF.namedNode('ex:s0'), p1, DF.literal('new')));
       expect(store.countDistinctTerms([ 'object' ], filters)).toBe(54);
-      expect(seekKey.mock.calls.length).toBeGreaterThan(seeks + 1);
+      expect(countGroupsByTerm).toHaveBeenCalledTimes(2);
+    });
+
+    it('counts nothing for a predicate or graph that is not in the store', () => {
+      const otherPredicate = [ undefined, DF.namedNode('ex:other'), undefined, DF.defaultGraph() ];
+      expect(store.countDistinctTerms([ 'object' ], otherPredicate)).toBe(0);
+      expect(store.countDistinctTerms([ 'object' ], [ undefined, p1, undefined, DF.namedNode('ex:g') ])).toBe(0);
+    });
+
+    it('counts nothing for a graph that is in the store as another component', () => {
+      expect(store.countDistinctTerms([ 'object' ], [ undefined, p1, undefined, DF.namedNode('ex:s0') ])).toBe(0);
+    });
+
+    it('counts other distinct terms of a predicate without counting in bulk', () => {
+      const index = <RdfStoreIndexSortedBlocks> store.indexesWrapped[2].index;
+      const countTermsInBulk = jest.spyOn(index, 'countTermsInBulk');
+      for (const terms of <QuadTermName[][]> [[ 'subject' ], [ 'predicate' ], [ 'subject', 'object' ]]) {
+        expect(store.countDistinctTerms(terms, filters)).toBe(reference.countDistinctTerms(terms, filters));
+      }
+      expect(store.countDistinctTerms([ 'object' ], [ DF.namedNode('ex:s0'), p1, undefined, DF.defaultGraph() ]))
+        .toBe(reference.countDistinctTerms([ 'object' ], [ DF.namedNode('ex:s0'), p1, undefined, DF.defaultGraph() ]));
+      expect(store.countDistinctTerms([ 'object' ], [ undefined, p1, undefined, undefined ])).toBe(53);
+      expect(countTermsInBulk).not.toHaveBeenCalled();
+    });
+
+    it('reads distinct objects of a predicate off an index that has them after the graph and predicate', () => {
+      const direct = RdfStore.createOrdered({
+        indexCombinations: [ ...indexCombinations, [ 'graph', 'predicate', 'object', 'subject' ]],
+      });
+      for (const quad of store.readQuads()) {
+        direct.addQuad(quad);
+      }
+      const gops = <RdfStoreIndexSortedBlocks> direct.indexesWrapped[2].index;
+      const countTermsInBulk = jest.spyOn(gops, 'countTermsInBulk');
+      expect(direct.countDistinctTerms([ 'object' ], filters)).toBe(53);
+      expect(countTermsInBulk).not.toHaveBeenCalled();
+    });
+
+    it('counts distinct subjects of all predicates at once from an index ordering predicates after subjects', () => {
+      const gspo = RdfStore.createOrdered({ indexCombinations: [[ 'graph', 'subject', 'predicate', 'object' ]]});
+      for (const quad of store.readQuads()) {
+        gspo.addQuad(quad);
+      }
+      const countGroupsByTerm = jest.spyOn(<any> gspo.indexesWrapped[0].index, 'countGroupsByTerm');
+      for (let i = 0; i < 3; i++) {
+        const predicateFilters = [ undefined, DF.namedNode(`ex:p${i}`), undefined, DF.defaultGraph() ];
+        expect(gspo.countDistinctTerms([ 'subject' ], predicateFilters))
+          .toBe(reference.countDistinctTerms([ 'subject' ], predicateFilters));
+      }
+      expect(countGroupsByTerm).toHaveBeenCalledTimes(1);
     });
 
     it('does not share cached counts with non-distinct counts of the same arguments', () => {

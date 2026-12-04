@@ -115,6 +115,11 @@ export class RdfStoreIndexSortedBlocks implements IRdfStoreIndex<number, boolean
    * ask for the same counts over and over.
    */
   private readonly termCounts = new Map<string, number>();
+  /**
+   * Group counts for every term at one level, by the arguments they were counted for, see {@link #countTermsInBulk}.
+   * Like term counts, these are only valid for the version they were counted at.
+   */
+  private readonly groupCounts = new Map<string, Map<number, number>>();
   private termCountsVersion = 0;
 
   /**
@@ -1137,11 +1142,19 @@ export class RdfStoreIndexSortedBlocks implements IRdfStoreIndex<number, boolean
     return encodings;
   }
 
-  private countTermsCached(distinct: boolean, matchTerms: boolean[], filterTerms?: (number | undefined)[]): number {
+  /**
+   * Forget the cached counts if the index changed since they were counted.
+   */
+  private refreshCounts(): void {
     if (this.termCountsVersion !== this.version) {
       this.termCounts.clear();
+      this.groupCounts.clear();
       this.termCountsVersion = this.version;
     }
+  }
+
+  private countTermsCached(distinct: boolean, matchTerms: boolean[], filterTerms?: (number | undefined)[]): number {
+    this.refreshCounts();
     const cacheKey = `${distinct}|${matchTerms.join(',')}|${filterTerms?.join(',') ?? ''}`;
     let count = this.termCounts.get(cacheKey);
     if (count === undefined) {
@@ -1151,6 +1164,70 @@ export class RdfStoreIndexSortedBlocks implements IRdfStoreIndex<number, boolean
       this.termCounts.set(cacheKey, count);
     }
     return count;
+  }
+
+  public countTermsInBulk(matchTerms: boolean[], filterTerms: (number | undefined)[]): number | undefined {
+    this.refreshCounts();
+    const groupLength = matchTerms.length;
+    if (computeEndDepth(matchTerms, filterTerms) !== groupLength) {
+      return undefined;
+    }
+    const levels = RdfStoreIndexSortedBlocks.filterLevels(groupLength, filterTerms);
+    const leading = RdfStoreIndexSortedBlocks.leadingLevels(levels);
+    if (levels.length !== leading + 1) {
+      return undefined;
+    }
+    // The filters are defined at all levels before `leading`, and at `level`.
+    const ids = <number[]> filterTerms;
+    const level = levels[leading];
+    const cacheKey = `${groupLength}|${level}|${ids.slice(0, leading).join(',')}`;
+    let counts = this.groupCounts.get(cacheKey);
+    if (!counts) {
+      counts = this.countGroupsByTerm(ids, leading, groupLength, level);
+      this.groupCounts.set(cacheKey, counts);
+    }
+    return counts.get(ids[level]) ?? 0;
+  }
+
+  /**
+   * Count the groups of quads that share their first `groupLength` components within a prefix,
+   * by their term at a level.
+   * @param ids The encoded terms of the prefix.
+   * @param leading The length of the prefix.
+   * @param groupLength The number of components that quads of a group share.
+   * @param level The level to count by, at or after the prefix and before the group length.
+   */
+  private countGroupsByTerm(ids: number[], leading: number, groupLength: number, level: number): Map<number, number> {
+    const counts = new Map<number, number>();
+    for (let i = 0; i < leading; i++) {
+      if (this.termOrder.label(ids[i]) === 0) {
+        return counts;
+      }
+    }
+    const cursor = this.startMatch(ids, leading);
+    const end = leading > 0 ? this.seekKey(ids, leading, true) : { leaf: this.leaves.length, offset: 0 };
+    // Quads in the prefix range only differ after it, so a group starts wherever those components change.
+    let previous: Int32Array | undefined;
+    let previousOffset = 0;
+    while (cursor.leaf < end.leaf || (cursor.leaf === end.leaf && cursor.offset < end.offset)) {
+      const data = this.leaves[cursor.leaf];
+      const to = (cursor.leaf === end.leaf ? end.offset : this.sizes[cursor.leaf]) * 4;
+      for (let offset = cursor.offset * 4; offset < to; offset += 4) {
+        let changed = previous === undefined;
+        for (let i = leading; !changed && i < groupLength; i++) {
+          changed = data[offset + i] !== previous![previousOffset + i];
+        }
+        if (changed) {
+          const term = data[offset + level];
+          counts.set(term, (counts.get(term) ?? 0) + 1);
+        }
+        previous = data;
+        previousOffset = offset;
+      }
+      cursor.leaf++;
+      cursor.offset = 0;
+    }
+    return counts;
   }
 
   private countDistinctTermsUncached(matchTerms: boolean[], filterTerms?: (number | undefined)[]): number {

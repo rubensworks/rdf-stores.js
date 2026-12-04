@@ -2798,25 +2798,58 @@ describe('RdfStore', () => {
       expect(RdfStore.createDefault().features.indexDistinctObjectCounts).toBe(true);
     });
 
-    it('can not count distinct objects of predicates for ordered stores', () => {
-      expect(RdfStore.createOrdered().features.indexDistinctObjectCounts).toBe(false);
+    it('can count distinct objects of predicates for ordered stores', () => {
+      expect(RdfStore.createOrdered().features.indexDistinctObjectCounts).toBe(true);
+    });
+
+    it('can not count distinct subjects of predicates for default stores', () => {
+      expect(RdfStore.createDefault().features.indexDistinctSubjectCounts).toBe(false);
+    });
+
+    it('can count distinct subjects of predicates for ordered stores', () => {
+      expect(RdfStore.createOrdered().features.indexDistinctSubjectCounts).toBe(true);
     });
 
     each([
-      [[ 'graph', 'predicate', 'object', 'subject' ], true ],
-      [[ 'predicate', 'graph', 'object', 'subject' ], true ],
-      [[ 'graph', 'predicate', 'subject', 'object' ], false ],
-      [[ 'graph', 'object', 'predicate', 'subject' ], false ],
-      [[ 'subject', 'predicate', 'object', 'graph' ], false ],
-    ]).describe('for an index ordered as %s', (order, expected) => {
-      it(`can count distinct objects of predicates: ${expected}`, () => {
-        const custom = new RdfStore<number>({
-          indexCombinations: [ order ],
-          indexConstructor: subOptions => new RdfStoreIndexNestedRecord(subOptions),
-          dictionary: new TermDictionaryNumberRecordFullTerms(),
-          dataFactory: new DataFactory(),
-        });
-        expect(custom.features.indexDistinctObjectCounts).toBe(expected);
+      [[ 'graph', 'object', 'predicate', 'subject' ], true, false ],
+      [[ 'graph', 'object', 'subject', 'predicate' ], false, false ],
+      [[ 'graph', 'predicate', 'subject', 'object' ], false, true ],
+      [[ 'graph', 'subject', 'predicate', 'object' ], false, true ],
+      [[ 'graph', 'subject', 'object', 'predicate' ], false, false ],
+    ]).describe('for a sorted-blocks index ordered as %s', (order, objects, subjects) => {
+      it(`can count distinct objects of predicates: ${objects}`, () => {
+        expect(RdfStore.createOrdered({ indexCombinations: [ order ]}).features.indexDistinctObjectCounts)
+          .toBe(objects);
+      });
+
+      it(`can count distinct subjects of predicates: ${subjects}`, () => {
+        expect(RdfStore.createOrdered({ indexCombinations: [ order ]}).features.indexDistinctSubjectCounts)
+          .toBe(subjects);
+      });
+    });
+
+    each([
+      [[ 'graph', 'predicate', 'object', 'subject' ], true, false ],
+      [[ 'predicate', 'graph', 'object', 'subject' ], true, false ],
+      [[ 'graph', 'predicate', 'subject', 'object' ], false, true ],
+      [[ 'predicate', 'graph', 'subject', 'object' ], false, true ],
+      [[ 'graph', 'object', 'predicate', 'subject' ], false, false ],
+      [[ 'graph', 'subject', 'predicate', 'object' ], false, false ],
+      [[ 'subject', 'predicate', 'object', 'graph' ], false, false ],
+    ]).describe('for an index ordered as %s', (order, objects, subjects) => {
+      const custom = (): RdfStore<number> => new RdfStore<number>({
+        indexCombinations: [ order ],
+        indexConstructor: subOptions => new RdfStoreIndexNestedRecord(subOptions),
+        dictionary: new TermDictionaryNumberRecordFullTerms(),
+        dataFactory: new DataFactory(),
+      });
+
+      it(`can count distinct objects of predicates: ${objects}`, () => {
+        expect(custom().features.indexDistinctObjectCounts).toBe(objects);
+      });
+
+      it(`can count distinct subjects of predicates: ${subjects}`, () => {
+        expect(custom().features.indexDistinctSubjectCounts).toBe(subjects);
       });
     });
   });
