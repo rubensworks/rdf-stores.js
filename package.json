@@ -40,7 +40,7 @@
   ],
   "dependencies": {
     "asynciterator": "^3.8.0",
-    "big-collections": "^1.0.2-alpha.1",
+    "big-collections": "^1.1.0",
     "rdf-data-factory": "^2.0.1",
     "rdf-string": "^2.0.0",
     "rdf-terms": "^2.0.0"
