@@ -1,6 +1,12 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+<a name="v2.11.0"></a>
+## [v2.11.0](https://github.com/rubensworks/rdf-stores.js/compare/v2.10.3...v2.11.0) - 2026-12-09
+
+### Changed
+* [Use big-collections instead of our own chunked collections (#67)](https://github.com/rubensworks/rdf-stores.js/commit/db37289aa621352d911e8d9429b39d3ab8634e27)
+
 <a name="v2.10.3"></a>
 ## [v2.10.3](https://github.com/rubensworks/rdf-stores.js/compare/v2.10.2...v2.10.3) - 2026-11-16
 
