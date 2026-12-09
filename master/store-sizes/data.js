@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1794819725918,
+  "lastUpdate": 1796807878261,
   "repoUrl": "https://github.com/rubensworks/rdf-stores.js",
   "entries": {
     "Store sizes": [
@@ -9072,6 +9072,654 @@ window.BENCHMARK_DATA = {
             "value": 134.4,
             "unit": "MiB",
             "extra": "Quads: 524288; Per quad: 269 bytes; Heap: 81.07 MiB; External: 53.34 MiB; Runs: [134.4,134.4,134.4]"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "35114273+jitsedesmet@users.noreply.github.com",
+            "name": "Jitse De Smet",
+            "username": "jitsedesmet"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "db37289aa621352d911e8d9429b39d3ab8634e27",
+          "message": "Use big-collections instead of our own chunked collections (#67)\n\nChunkedMap and ChunkedRecord are replaced by BigMap and BigRecord,\nand the Sets of EncodedTermSet by a BigSet.",
+          "timestamp": "2026-12-09T10:14:16+01:00",
+          "tree_id": "a2c2f93ee8c3424d0ad5875f9437fdbdb55bdc95",
+          "url": "https://github.com/rubensworks/rdf-stores.js/commit/db37289aa621352d911e8d9429b39d3ab8634e27"
+        },
+        "date": 1796807876038,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "1 Record index (Map<number>) | triples",
+            "value": 2.93,
+            "unit": "MiB",
+            "extra": "Quads: 262144; Per quad: 12 bytes; Heap: 2.93 MiB; External: 0 MiB; Runs: [2.93,2.93,2.93]"
+          },
+          {
+            "name": "1 Record index (Map<number>) | quads",
+            "value": 0.89,
+            "unit": "MiB",
+            "extra": "Quads: 65536; Per quad: 14 bytes; Heap: 0.89 MiB; External: 0 MiB; Runs: [0.89,0.89,0.89]"
+          },
+          {
+            "name": "1 Record index (Map<number>) | quoted",
+            "value": 0.59,
+            "unit": "MiB",
+            "extra": "Quads: 32768; Per quad: 19 bytes; Heap: 0.59 MiB; External: 0 MiB; Runs: [0.59,0.59,0.59]"
+          },
+          {
+            "name": "1 Record index (Map<number>) | entities",
+            "value": 197.41,
+            "unit": "MiB",
+            "extra": "Quads: 524288; Per quad: 395 bytes; Heap: 197.41 MiB; External: 0 MiB; Runs: [197.41,197.41,197.41]"
+          },
+          {
+            "name": "3 Record indexes (Map<number>) | triples",
+            "value": 8.7,
+            "unit": "MiB",
+            "extra": "Quads: 262144; Per quad: 35 bytes; Heap: 8.7 MiB; External: 0 MiB; Runs: [8.7,8.7,8.7]"
+          },
+          {
+            "name": "3 Record indexes (Map<number>) | quads",
+            "value": 2.62,
+            "unit": "MiB",
+            "extra": "Quads: 65536; Per quad: 42 bytes; Heap: 2.62 MiB; External: 0 MiB; Runs: [2.62,2.62,2.62]"
+          },
+          {
+            "name": "3 Record indexes (Map<number>) | quoted",
+            "value": 13.42,
+            "unit": "MiB",
+            "extra": "Quads: 32768; Per quad: 430 bytes; Heap: 13.42 MiB; External: 0 MiB; Runs: [13.42,13.42,13.42]"
+          },
+          {
+            "name": "3 Record indexes (Map<number>) | entities",
+            "value": 689.38,
+            "unit": "MiB",
+            "extra": "Quads: 524288; Per quad: 1379 bytes; Heap: 689.38 MiB; External: 0 MiB; Runs: [689.38,688.37,689.38]"
+          },
+          {
+            "name": "1 Record index (Record<number>) | triples",
+            "value": 2.92,
+            "unit": "MiB",
+            "extra": "Quads: 262144; Per quad: 12 bytes; Heap: 2.92 MiB; External: 0 MiB; Runs: [2.92,2.92,2.92]"
+          },
+          {
+            "name": "1 Record index (Record<number>) | quads",
+            "value": 0.89,
+            "unit": "MiB",
+            "extra": "Quads: 65536; Per quad: 14 bytes; Heap: 0.89 MiB; External: 0 MiB; Runs: [0.89,0.89,0.89]"
+          },
+          {
+            "name": "1 Record index (Record<number>) | quoted",
+            "value": 0.54,
+            "unit": "MiB",
+            "extra": "Quads: 32768; Per quad: 17 bytes; Heap: 0.53 MiB; External: 0 MiB; Runs: [0.54,0.53,0.54]"
+          },
+          {
+            "name": "1 Record index (Record<number>) | entities",
+            "value": 169.83,
+            "unit": "MiB",
+            "extra": "Quads: 524288; Per quad: 340 bytes; Heap: 169.83 MiB; External: 0 MiB; Runs: [169.83,169.83,169.83]"
+          },
+          {
+            "name": "3 Record indexes (Record<number>) | triples",
+            "value": 8.7,
+            "unit": "MiB",
+            "extra": "Quads: 262144; Per quad: 35 bytes; Heap: 8.7 MiB; External: 0 MiB; Runs: [8.7,8.7,8.7]"
+          },
+          {
+            "name": "3 Record indexes (Record<number>) | quads",
+            "value": 2.62,
+            "unit": "MiB",
+            "extra": "Quads: 65536; Per quad: 42 bytes; Heap: 2.62 MiB; External: 0 MiB; Runs: [2.62,2.62,2.62]"
+          },
+          {
+            "name": "3 Record indexes (Record<number>) | quoted",
+            "value": 13.43,
+            "unit": "MiB",
+            "extra": "Quads: 32768; Per quad: 430 bytes; Heap: 13.43 MiB; External: 0 MiB; Runs: [13.43,13.43,13.43]"
+          },
+          {
+            "name": "3 Record indexes (Record<number>) | entities",
+            "value": 662.3,
+            "unit": "MiB",
+            "extra": "Quads: 524288; Per quad: 1325 bytes; Heap: 662.3 MiB; External: 0 MiB; Runs: [662.3,662.3,662.3]"
+          },
+          {
+            "name": "1 Record index (Record<number> FT) | triples",
+            "value": 2.93,
+            "unit": "MiB",
+            "extra": "Quads: 262144; Per quad: 12 bytes; Heap: 2.93 MiB; External: 0 MiB; Runs: [2.93,2.93,2.93]"
+          },
+          {
+            "name": "1 Record index (Record<number> FT) | quads",
+            "value": 0.89,
+            "unit": "MiB",
+            "extra": "Quads: 65536; Per quad: 14 bytes; Heap: 0.89 MiB; External: 0 MiB; Runs: [0.89,0.89,0.89]"
+          },
+          {
+            "name": "1 Record index (Record<number> FT) | quoted",
+            "value": 0.92,
+            "unit": "MiB",
+            "extra": "Quads: 32768; Per quad: 29 bytes; Heap: 0.92 MiB; External: 0 MiB; Runs: [0.92,0.92,0.92]"
+          },
+          {
+            "name": "1 Record index (Record<number> FT) | entities",
+            "value": 194.61,
+            "unit": "MiB",
+            "extra": "Quads: 524288; Per quad: 389 bytes; Heap: 194.61 MiB; External: 0 MiB; Runs: [194.61,194.61,194.61]"
+          },
+          {
+            "name": "3 Record indexes (Record<number> FT) | triples",
+            "value": 8.72,
+            "unit": "MiB",
+            "extra": "Quads: 262144; Per quad: 35 bytes; Heap: 8.72 MiB; External: 0 MiB; Runs: [8.72,8.72,8.72]"
+          },
+          {
+            "name": "3 Record indexes (Record<number> FT) | quads",
+            "value": 2.63,
+            "unit": "MiB",
+            "extra": "Quads: 65536; Per quad: 42 bytes; Heap: 2.63 MiB; External: 0 MiB; Runs: [2.63,2.63,2.63]"
+          },
+          {
+            "name": "3 Record indexes (Record<number> FT) | quoted",
+            "value": 13.55,
+            "unit": "MiB",
+            "extra": "Quads: 32768; Per quad: 434 bytes; Heap: 13.55 MiB; External: 0 MiB; Runs: [13.55,13.55,13.55]"
+          },
+          {
+            "name": "3 Record indexes (Record<number> FT) | entities",
+            "value": 685.35,
+            "unit": "MiB",
+            "extra": "Quads: 524288; Per quad: 1371 bytes; Heap: 685.35 MiB; External: 0 MiB; Runs: [685.35,685.35,685.35]"
+          },
+          {
+            "name": "1 Map index (Map<number>) | triples",
+            "value": 7.44,
+            "unit": "MiB",
+            "extra": "Quads: 262144; Per quad: 30 bytes; Heap: 7.44 MiB; External: 0 MiB; Runs: [7.44,7.44,7.44]"
+          },
+          {
+            "name": "1 Map index (Map<number>) | quads",
+            "value": 2.19,
+            "unit": "MiB",
+            "extra": "Quads: 65536; Per quad: 35 bytes; Heap: 2.19 MiB; External: 0 MiB; Runs: [2.19,2.19,2.19]"
+          },
+          {
+            "name": "1 Map index (Map<number>) | quoted",
+            "value": 1.12,
+            "unit": "MiB",
+            "extra": "Quads: 32768; Per quad: 36 bytes; Heap: 1.12 MiB; External: 0 MiB; Runs: [1.12,1.12,1.12]"
+          },
+          {
+            "name": "1 Map index (Map<number>) | entities",
+            "value": 182.64,
+            "unit": "MiB",
+            "extra": "Quads: 524288; Per quad: 365 bytes; Heap: 182.64 MiB; External: 0 MiB; Runs: [182.64,182.64,182.64]"
+          },
+          {
+            "name": "3 Map indexes (Map<number>) | triples",
+            "value": 22.23,
+            "unit": "MiB",
+            "extra": "Quads: 262144; Per quad: 89 bytes; Heap: 22.23 MiB; External: 0 MiB; Runs: [22.23,22.23,22.23]"
+          },
+          {
+            "name": "3 Map indexes (Map<number>) | quads",
+            "value": 6.52,
+            "unit": "MiB",
+            "extra": "Quads: 65536; Per quad: 104 bytes; Heap: 6.52 MiB; External: 0 MiB; Runs: [6.52,6.52,6.52]"
+          },
+          {
+            "name": "3 Map indexes (Map<number>) | quoted",
+            "value": 8.82,
+            "unit": "MiB",
+            "extra": "Quads: 32768; Per quad: 282 bytes; Heap: 8.82 MiB; External: 0 MiB; Runs: [8.82,8.82,8.82]"
+          },
+          {
+            "name": "3 Map indexes (Map<number>) | entities",
+            "value": 487.47,
+            "unit": "MiB",
+            "extra": "Quads: 524288; Per quad: 975 bytes; Heap: 487.47 MiB; External: 0 MiB; Runs: [487.47,487.47,487.46]"
+          },
+          {
+            "name": "1 Map index recursive (Map<number>) | triples",
+            "value": 7.44,
+            "unit": "MiB",
+            "extra": "Quads: 262144; Per quad: 30 bytes; Heap: 7.44 MiB; External: 0 MiB; Runs: [7.44,7.44,7.44]"
+          },
+          {
+            "name": "1 Map index recursive (Map<number>) | quads",
+            "value": 2.19,
+            "unit": "MiB",
+            "extra": "Quads: 65536; Per quad: 35 bytes; Heap: 2.19 MiB; External: 0 MiB; Runs: [2.19,2.19,2.19]"
+          },
+          {
+            "name": "1 Map index recursive (Map<number>) | quoted",
+            "value": 1.12,
+            "unit": "MiB",
+            "extra": "Quads: 32768; Per quad: 36 bytes; Heap: 1.12 MiB; External: 0 MiB; Runs: [1.12,1.12,1.12]"
+          },
+          {
+            "name": "1 Map index recursive (Map<number>) | entities",
+            "value": 182.65,
+            "unit": "MiB",
+            "extra": "Quads: 524288; Per quad: 365 bytes; Heap: 182.65 MiB; External: 0 MiB; Runs: [182.65,182.65,182.65]"
+          },
+          {
+            "name": "3 Map indexes recursive (Map<number>) | triples",
+            "value": 22.23,
+            "unit": "MiB",
+            "extra": "Quads: 262144; Per quad: 89 bytes; Heap: 22.23 MiB; External: 0 MiB; Runs: [22.23,22.23,22.23]"
+          },
+          {
+            "name": "3 Map indexes recursive (Map<number>) | quads",
+            "value": 6.52,
+            "unit": "MiB",
+            "extra": "Quads: 65536; Per quad: 104 bytes; Heap: 6.52 MiB; External: 0 MiB; Runs: [6.52,6.52,6.52]"
+          },
+          {
+            "name": "3 Map indexes recursive (Map<number>) | quoted",
+            "value": 8.82,
+            "unit": "MiB",
+            "extra": "Quads: 32768; Per quad: 282 bytes; Heap: 8.82 MiB; External: 0 MiB; Runs: [8.82,8.82,8.82]"
+          },
+          {
+            "name": "3 Map indexes recursive (Map<number>) | entities",
+            "value": 486.64,
+            "unit": "MiB",
+            "extra": "Quads: 524288; Per quad: 973 bytes; Heap: 486.64 MiB; External: 0 MiB; Runs: [486.64,486.64,486.64]"
+          },
+          {
+            "name": "1 Map index (symbol) | triples",
+            "value": 7.43,
+            "unit": "MiB",
+            "extra": "Quads: 262144; Per quad: 30 bytes; Heap: 7.43 MiB; External: 0 MiB; Runs: [7.43,7.43,7.43]"
+          },
+          {
+            "name": "1 Map index (symbol) | quads",
+            "value": 2.19,
+            "unit": "MiB",
+            "extra": "Quads: 65536; Per quad: 35 bytes; Heap: 2.19 MiB; External: 0 MiB; Runs: [2.19,2.19,2.19]"
+          },
+          {
+            "name": "1 Map index (symbol) | quoted",
+            "value": 1.06,
+            "unit": "MiB",
+            "extra": "Quads: 32768; Per quad: 34 bytes; Heap: 1.06 MiB; External: 0 MiB; Runs: [1.06,1.06,1.06]"
+          },
+          {
+            "name": "1 Map index (symbol) | entities",
+            "value": 159.44,
+            "unit": "MiB",
+            "extra": "Quads: 524288; Per quad: 319 bytes; Heap: 159.44 MiB; External: 0 MiB; Runs: [159.44,159.44,159.44]"
+          },
+          {
+            "name": "3 Map indexes (symbol) | triples",
+            "value": 22.22,
+            "unit": "MiB",
+            "extra": "Quads: 262144; Per quad: 89 bytes; Heap: 22.22 MiB; External: 0 MiB; Runs: [22.22,22.22,22.22]"
+          },
+          {
+            "name": "3 Map indexes (symbol) | quads",
+            "value": 6.52,
+            "unit": "MiB",
+            "extra": "Quads: 65536; Per quad: 104 bytes; Heap: 6.52 MiB; External: 0 MiB; Runs: [6.52,6.52,6.52]"
+          },
+          {
+            "name": "3 Map indexes (symbol) | quoted",
+            "value": 8.76,
+            "unit": "MiB",
+            "extra": "Quads: 32768; Per quad: 280 bytes; Heap: 8.76 MiB; External: 0 MiB; Runs: [8.76,8.76,8.76]"
+          },
+          {
+            "name": "3 Map indexes (symbol) | entities",
+            "value": 463.44,
+            "unit": "MiB",
+            "extra": "Quads: 524288; Per quad: 927 bytes; Heap: 463.44 MiB; External: 0 MiB; Runs: [463.44,463.44,463.44]"
+          },
+          {
+            "name": "3 Nested Map Recursive Quoted indexes with indexed quoted dict (number) | triples",
+            "value": 22.24,
+            "unit": "MiB",
+            "extra": "Quads: 262144; Per quad: 89 bytes; Heap: 22.24 MiB; External: 0 MiB; Runs: [22.24,22.24,22.24]"
+          },
+          {
+            "name": "3 Nested Map Recursive Quoted indexes with indexed quoted dict (number) | quads",
+            "value": 6.54,
+            "unit": "MiB",
+            "extra": "Quads: 65536; Per quad: 105 bytes; Heap: 6.54 MiB; External: 0 MiB; Runs: [6.54,6.54,6.54]"
+          },
+          {
+            "name": "3 Nested Map Recursive Quoted indexes with indexed quoted dict (number) | quoted",
+            "value": 9.56,
+            "unit": "MiB",
+            "extra": "Quads: 32768; Per quad: 306 bytes; Heap: 9.56 MiB; External: 0 MiB; Runs: [9.56,9.56,9.56]"
+          },
+          {
+            "name": "3 Nested Map Recursive Quoted indexes with indexed quoted dict (number) | entities",
+            "value": 483.85,
+            "unit": "MiB",
+            "extra": "Quads: 524288; Per quad: 968 bytes; Heap: 483.85 MiB; External: 0 MiB; Runs: [483.85,483.85,483.85]"
+          },
+          {
+            "name": "3 Nested Map Quoted indexes with separated quoted dict (number) | triples",
+            "value": 22.24,
+            "unit": "MiB",
+            "extra": "Quads: 262144; Per quad: 89 bytes; Heap: 22.24 MiB; External: 0 MiB; Runs: [22.24,22.24,22.24]"
+          },
+          {
+            "name": "3 Nested Map Quoted indexes with separated quoted dict (number) | quads",
+            "value": 6.54,
+            "unit": "MiB",
+            "extra": "Quads: 65536; Per quad: 105 bytes; Heap: 6.54 MiB; External: 0 MiB; Runs: [6.54,6.54,6.54]"
+          },
+          {
+            "name": "3 Nested Map Quoted indexes with separated quoted dict (number) | quoted",
+            "value": 9.17,
+            "unit": "MiB",
+            "extra": "Quads: 32768; Per quad: 293 bytes; Heap: 9.17 MiB; External: 0 MiB; Runs: [9.17,9.17,9.17]"
+          },
+          {
+            "name": "3 Nested Map Quoted indexes with separated quoted dict (number) | entities",
+            "value": 485.62,
+            "unit": "MiB",
+            "extra": "Quads: 524288; Per quad: 971 bytes; Heap: 485.62 MiB; External: 0 MiB; Runs: [485.62,485.62,485.62]"
+          },
+          {
+            "name": "3 Nested Record Quoted indexes with separated quoted dict (number) | triples",
+            "value": 8.72,
+            "unit": "MiB",
+            "extra": "Quads: 262144; Per quad: 35 bytes; Heap: 8.72 MiB; External: 0 MiB; Runs: [8.72,8.72,8.72]"
+          },
+          {
+            "name": "3 Nested Record Quoted indexes with separated quoted dict (number) | quads",
+            "value": 2.63,
+            "unit": "MiB",
+            "extra": "Quads: 65536; Per quad: 42 bytes; Heap: 2.63 MiB; External: 0 MiB; Runs: [2.63,2.63,2.63]"
+          },
+          {
+            "name": "3 Nested Record Quoted indexes with separated quoted dict (number) | quoted",
+            "value": 10.03,
+            "unit": "MiB",
+            "extra": "Quads: 32768; Per quad: 321 bytes; Heap: 10.03 MiB; External: 0 MiB; Runs: [10.03,10.03,10.03]"
+          },
+          {
+            "name": "3 Nested Record Quoted indexes with separated quoted dict (number) | entities",
+            "value": 685.35,
+            "unit": "MiB",
+            "extra": "Quads: 524288; Per quad: 1371 bytes; Heap: 685.35 MiB; External: 0 MiB; Runs: [685.35,685.35,685.35]"
+          },
+          {
+            "name": "3 Nested Map Quoted indexes with separated referential quoted dict (number) | triples",
+            "value": 22.24,
+            "unit": "MiB",
+            "extra": "Quads: 262144; Per quad: 89 bytes; Heap: 22.24 MiB; External: 0 MiB; Runs: [22.24,22.24,22.24]"
+          },
+          {
+            "name": "3 Nested Map Quoted indexes with separated referential quoted dict (number) | quads",
+            "value": 6.54,
+            "unit": "MiB",
+            "extra": "Quads: 65536; Per quad: 105 bytes; Heap: 6.54 MiB; External: 0 MiB; Runs: [6.54,6.54,6.54]"
+          },
+          {
+            "name": "3 Nested Map Quoted indexes with separated referential quoted dict (number) | quoted",
+            "value": 8.81,
+            "unit": "MiB",
+            "extra": "Quads: 32768; Per quad: 282 bytes; Heap: 8.81 MiB; External: 0 MiB; Runs: [8.81,8.81,8.81]"
+          },
+          {
+            "name": "3 Nested Map Quoted indexes with separated referential quoted dict (number) | entities",
+            "value": 485.61,
+            "unit": "MiB",
+            "extra": "Quads: 524288; Per quad: 971 bytes; Heap: 485.61 MiB; External: 0 MiB; Runs: [485.61,485.61,485.62]"
+          },
+          {
+            "name": "3 Nested Record Quoted indexes with separated referential quoted dict (number) | triples",
+            "value": 8.72,
+            "unit": "MiB",
+            "extra": "Quads: 262144; Per quad: 35 bytes; Heap: 8.72 MiB; External: 0 MiB; Runs: [8.72,8.72,8.72]"
+          },
+          {
+            "name": "3 Nested Record Quoted indexes with separated referential quoted dict (number) | quads",
+            "value": 2.63,
+            "unit": "MiB",
+            "extra": "Quads: 65536; Per quad: 42 bytes; Heap: 2.63 MiB; External: 0 MiB; Runs: [2.63,2.63,2.63]"
+          },
+          {
+            "name": "3 Nested Record Quoted indexes with separated referential quoted dict (number) | quoted",
+            "value": 10.11,
+            "unit": "MiB",
+            "extra": "Quads: 32768; Per quad: 324 bytes; Heap: 10.11 MiB; External: 0 MiB; Runs: [10.11,10.11,10.11]"
+          },
+          {
+            "name": "3 Nested Record Quoted indexes with separated referential quoted dict (number) | entities",
+            "value": 685.35,
+            "unit": "MiB",
+            "extra": "Quads: 524288; Per quad: 1371 bytes; Heap: 685.35 MiB; External: 0 MiB; Runs: [685.35,685.35,685.35]"
+          },
+          {
+            "name": "3 Map indexes (number) OPT-QUERY | triples",
+            "value": 22.24,
+            "unit": "MiB",
+            "extra": "Quads: 262144; Per quad: 89 bytes; Heap: 22.24 MiB; External: 0 MiB; Runs: [22.24,22.24,22.24]"
+          },
+          {
+            "name": "3 Map indexes (number) OPT-QUERY | quads",
+            "value": 6.53,
+            "unit": "MiB",
+            "extra": "Quads: 65536; Per quad: 105 bytes; Heap: 6.53 MiB; External: 0 MiB; Runs: [6.53,6.53,6.53]"
+          },
+          {
+            "name": "3 Map indexes (number) OPT-QUERY | quoted",
+            "value": 9.16,
+            "unit": "MiB",
+            "extra": "Quads: 32768; Per quad: 293 bytes; Heap: 9.16 MiB; External: 0 MiB; Runs: [9.16,9.16,9.16]"
+          },
+          {
+            "name": "3 Map indexes (number) OPT-QUERY | entities",
+            "value": 485.61,
+            "unit": "MiB",
+            "extra": "Quads: 524288; Per quad: 971 bytes; Heap: 485.61 MiB; External: 0 MiB; Runs: [485.61,485.61,485.61]"
+          },
+          {
+            "name": "3 Map indexes (number) OPT-QUERY-NODES | triples",
+            "value": 22.25,
+            "unit": "MiB",
+            "extra": "Quads: 262144; Per quad: 89 bytes; Heap: 22.25 MiB; External: 0 MiB; Runs: [22.25,22.25,22.25]"
+          },
+          {
+            "name": "3 Map indexes (number) OPT-QUERY-NODES | quads",
+            "value": 6.55,
+            "unit": "MiB",
+            "extra": "Quads: 65536; Per quad: 105 bytes; Heap: 6.55 MiB; External: 0 MiB; Runs: [6.55,6.55,6.55]"
+          },
+          {
+            "name": "3 Map indexes (number) OPT-QUERY-NODES | quoted",
+            "value": 9.21,
+            "unit": "MiB",
+            "extra": "Quads: 32768; Per quad: 295 bytes; Heap: 9.21 MiB; External: 0 MiB; Runs: [9.21,9.21,9.21]"
+          },
+          {
+            "name": "3 Map indexes (number) OPT-QUERY-NODES | entities",
+            "value": 484.74,
+            "unit": "MiB",
+            "extra": "Quads: 524288; Per quad: 969 bytes; Heap: 484.64 MiB; External: 0.1 MiB; Runs: [484.74,484.75,484.74]"
+          },
+          {
+            "name": "3 Record indexes (number) OPT-INGEST | triples",
+            "value": 8.72,
+            "unit": "MiB",
+            "extra": "Quads: 262144; Per quad: 35 bytes; Heap: 8.72 MiB; External: 0 MiB; Runs: [8.72,8.72,8.72]"
+          },
+          {
+            "name": "3 Record indexes (number) OPT-INGEST | quads",
+            "value": 2.63,
+            "unit": "MiB",
+            "extra": "Quads: 65536; Per quad: 42 bytes; Heap: 2.63 MiB; External: 0 MiB; Runs: [2.63,2.63,2.63]"
+          },
+          {
+            "name": "3 Record indexes (number) OPT-INGEST | quoted",
+            "value": 13.55,
+            "unit": "MiB",
+            "extra": "Quads: 32768; Per quad: 434 bytes; Heap: 13.55 MiB; External: 0 MiB; Runs: [13.55,13.55,13.55]"
+          },
+          {
+            "name": "3 Record indexes (number) OPT-INGEST | entities",
+            "value": 685.35,
+            "unit": "MiB",
+            "extra": "Quads: 524288; Per quad: 1371 bytes; Heap: 685.35 MiB; External: 0 MiB; Runs: [685.35,685.35,685.35]"
+          },
+          {
+            "name": "1 Map indexes (number) OPT-QUERY | triples",
+            "value": 7.44,
+            "unit": "MiB",
+            "extra": "Quads: 262144; Per quad: 30 bytes; Heap: 7.44 MiB; External: 0 MiB; Runs: [7.44,7.44,7.44]"
+          },
+          {
+            "name": "1 Map indexes (number) OPT-QUERY | quads",
+            "value": 2.2,
+            "unit": "MiB",
+            "extra": "Quads: 65536; Per quad: 35 bytes; Heap: 2.2 MiB; External: 0 MiB; Runs: [2.2,2.2,2.2]"
+          },
+          {
+            "name": "1 Map indexes (number) OPT-QUERY | quoted",
+            "value": 1.46,
+            "unit": "MiB",
+            "extra": "Quads: 32768; Per quad: 47 bytes; Heap: 1.46 MiB; External: 0 MiB; Runs: [1.46,1.46,1.46]"
+          },
+          {
+            "name": "1 Map indexes (number) OPT-QUERY | entities",
+            "value": 179.85,
+            "unit": "MiB",
+            "extra": "Quads: 524288; Per quad: 360 bytes; Heap: 179.85 MiB; External: 0 MiB; Runs: [179.85,179.85,179.85]"
+          },
+          {
+            "name": "1 Record indexes (number) OPT-INGEST | triples",
+            "value": 2.93,
+            "unit": "MiB",
+            "extra": "Quads: 262144; Per quad: 12 bytes; Heap: 2.93 MiB; External: 0 MiB; Runs: [2.93,2.93,2.93]"
+          },
+          {
+            "name": "1 Record indexes (number) OPT-INGEST | quads",
+            "value": 0.89,
+            "unit": "MiB",
+            "extra": "Quads: 65536; Per quad: 14 bytes; Heap: 0.89 MiB; External: 0 MiB; Runs: [0.89,0.89,0.89]"
+          },
+          {
+            "name": "1 Record indexes (number) OPT-INGEST | quoted",
+            "value": 0.92,
+            "unit": "MiB",
+            "extra": "Quads: 32768; Per quad: 29 bytes; Heap: 0.92 MiB; External: 0 MiB; Runs: [0.92,0.92,0.92]"
+          },
+          {
+            "name": "1 Record indexes (number) OPT-INGEST | entities",
+            "value": 194.61,
+            "unit": "MiB",
+            "extra": "Quads: 524288; Per quad: 389 bytes; Heap: 194.61 MiB; External: 0 MiB; Runs: [194.61,194.61,194.61]"
+          },
+          {
+            "name": "3 Nested Map Quoted indexes with indexed quoted dict (number) OPT-QUERY | triples",
+            "value": 22.24,
+            "unit": "MiB",
+            "extra": "Quads: 262144; Per quad: 89 bytes; Heap: 22.24 MiB; External: 0 MiB; Runs: [22.24,22.24,22.24]"
+          },
+          {
+            "name": "3 Nested Map Quoted indexes with indexed quoted dict (number) OPT-QUERY | quads",
+            "value": 6.54,
+            "unit": "MiB",
+            "extra": "Quads: 65536; Per quad: 105 bytes; Heap: 6.54 MiB; External: 0 MiB; Runs: [6.54,6.54,6.54]"
+          },
+          {
+            "name": "3 Nested Map Quoted indexes with indexed quoted dict (number) OPT-QUERY | quoted",
+            "value": 9.56,
+            "unit": "MiB",
+            "extra": "Quads: 32768; Per quad: 306 bytes; Heap: 9.56 MiB; External: 0 MiB; Runs: [9.56,9.56,9.56]"
+          },
+          {
+            "name": "3 Nested Map Quoted indexes with indexed quoted dict (number) OPT-QUERY | entities",
+            "value": 485.62,
+            "unit": "MiB",
+            "extra": "Quads: 524288; Per quad: 971 bytes; Heap: 485.62 MiB; External: 0 MiB; Runs: [485.62,485.62,485.62]"
+          },
+          {
+            "name": "3 Nested Record Quoted indexes with indexed quoted dict (number) OPT-INGEST | triples",
+            "value": 8.72,
+            "unit": "MiB",
+            "extra": "Quads: 262144; Per quad: 35 bytes; Heap: 8.72 MiB; External: 0 MiB; Runs: [8.72,8.72,8.72]"
+          },
+          {
+            "name": "3 Nested Record Quoted indexes with indexed quoted dict (number) OPT-INGEST | quads",
+            "value": 2.63,
+            "unit": "MiB",
+            "extra": "Quads: 65536; Per quad: 42 bytes; Heap: 2.63 MiB; External: 0 MiB; Runs: [2.63,2.63,2.63]"
+          },
+          {
+            "name": "3 Nested Record Quoted indexes with indexed quoted dict (number) OPT-INGEST | quoted",
+            "value": 10.87,
+            "unit": "MiB",
+            "extra": "Quads: 32768; Per quad: 348 bytes; Heap: 10.87 MiB; External: 0 MiB; Runs: [10.87,10.87,10.87]"
+          },
+          {
+            "name": "3 Nested Record Quoted indexes with indexed quoted dict (number) OPT-INGEST | entities",
+            "value": 685.35,
+            "unit": "MiB",
+            "extra": "Quads: 524288; Per quad: 1371 bytes; Heap: 685.35 MiB; External: 0 MiB; Runs: [685.36,685.35,685.35]"
+          },
+          {
+            "name": "3 sorted-blocks indexes with indexed quoted dict (number) OPT-BULK | triples",
+            "value": 12.44,
+            "unit": "MiB",
+            "extra": "Quads: 262144; Per quad: 50 bytes; Heap: 0.43 MiB; External: 12.01 MiB; Runs: [12.44,12.44,12.44]"
+          },
+          {
+            "name": "3 sorted-blocks indexes with indexed quoted dict (number) OPT-BULK | quads",
+            "value": 3.17,
+            "unit": "MiB",
+            "extra": "Quads: 65536; Per quad: 51 bytes; Heap: 0.16 MiB; External: 3.01 MiB; Runs: [3.17,3.17,3.17]"
+          },
+          {
+            "name": "3 sorted-blocks indexes with indexed quoted dict (number) OPT-BULK | quoted",
+            "value": 2.61,
+            "unit": "MiB",
+            "extra": "Quads: 32768; Per quad: 83 bytes; Heap: 1.07 MiB; External: 1.54 MiB; Runs: [2.61,2.61,2.61]"
+          },
+          {
+            "name": "3 sorted-blocks indexes with indexed quoted dict (number) OPT-BULK | entities",
+            "value": 114.59,
+            "unit": "MiB",
+            "extra": "Quads: 524288; Per quad: 229 bytes; Heap: 76.46 MiB; External: 38.13 MiB; Runs: [114.59,114.59,114.59]"
+          },
+          {
+            "name": "3 sorted-blocks indexes with indexed quoted dict (number), added one by one | triples",
+            "value": 19,
+            "unit": "MiB",
+            "extra": "Quads: 262144; Per quad: 76 bytes; Heap: 0.6 MiB; External: 18.4 MiB; Runs: [19,19,19]"
+          },
+          {
+            "name": "3 sorted-blocks indexes with indexed quoted dict (number), added one by one | quads",
+            "value": 4.36,
+            "unit": "MiB",
+            "extra": "Quads: 65536; Per quad: 70 bytes; Heap: 0.19 MiB; External: 4.17 MiB; Runs: [4.36,4.36,4.36]"
+          },
+          {
+            "name": "3 sorted-blocks indexes with indexed quoted dict (number), added one by one | quoted",
+            "value": 3.03,
+            "unit": "MiB",
+            "extra": "Quads: 32768; Per quad: 97 bytes; Heap: 1.11 MiB; External: 1.92 MiB; Runs: [3.03,3.03,3.03]"
+          },
+          {
+            "name": "3 sorted-blocks indexes with indexed quoted dict (number), added one by one | entities",
+            "value": 134.41,
+            "unit": "MiB",
+            "extra": "Quads: 524288; Per quad: 269 bytes; Heap: 81.07 MiB; External: 53.34 MiB; Runs: [134.41,134.41,134.41]"
           }
         ]
       }
