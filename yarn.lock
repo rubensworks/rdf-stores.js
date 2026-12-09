@@ -2100,17 +2100,12 @@ async@^3.2.3:
   resolved "https://registry.yarnpkg.com/async/-/async-3.2.6.tgz#1b0728e14929d51b85b449b7f06e27c1145e38ce"
   integrity sha512-htCUDlxyyCLMgaM3xXg0C0LW2xqfuQ6p05pCEIsXuyQ+a1koYKTuBMzRNwmybfLgvJDMd0r1LTn4+E0Ti6C2AA==
 
-asynciterator@^3.10.0:
-  version "3.10.0"
-  resolved "https://registry.yarnpkg.com/asynciterator/-/asynciterator-3.10.0.tgz#b9baade3792078235dbb6b35f6d28e88db76c5ce"
-  integrity sha512-eDOBoUf2m+4ht0ETVn2SCfuBIZZ6UWyyQbP++LRPKoK7PmrCQq37pJ6vRvyef4o1Pn+CwWnzMlkXxGdh/krVIw==
+asynciterator@^3.10.0, asynciterator@^3.12.0:
+  version "3.12.0"
+  resolved "https://registry.yarnpkg.com/asynciterator/-/asynciterator-3.12.0.tgz#8af80f29af7cda2098fa0e0324832fa06df6d50a"
+  integrity sha512-QfKPwpHbE97I1J8SOhnESg2BDyDcXxZTRpSV6SBUEOKhGhD80zAGjbur4TO4j+oe7vKINKruz/5621cpWAjraw==
   dependencies:
     tiny-set-immediate "^1.0.2"
-
-asynciterator@^3.8.0:
-  version "3.9.0"
-  resolved "https://registry.yarnpkg.com/asynciterator/-/asynciterator-3.9.0.tgz#6e9a69623c4cec07e4cd85130416d52899f4e93f"
-  integrity sha512-bwLLTAnoE6Ap6XdjK/j8vDk2Vi9p3ojk0PFwM0SwktAG1k8pfRJF9ng+mmkaRFKdZCQQlOxcWnvOmX2NQ1HV0g==
 
 asynckit@^0.4.0:
   version "0.4.0"
@@ -2224,6 +2219,11 @@ bcrypt-pbkdf@^1.0.0:
   integrity sha512-qeFIXtP4MSoi6NLqO12WfqARWWuCKi2Rn/9hJLEmtB5yTNr9DqFWkJRCf2qShWzPeAMRnOgCrq0sg/KLv5ES9w==
   dependencies:
     tweetnacl "^0.14.3"
+
+big-collections@^1.1.0:
+  version "1.1.0"
+  resolved "https://registry.yarnpkg.com/big-collections/-/big-collections-1.1.0.tgz#3e42ce74c304655178601e3f4abd94291d4d8bab"
+  integrity sha512-W1b8QrWd6esIZ/sxtxlTrOZI7QId5AoAnnQP/ANMjPsTWxTV9qn9FIrG6bJ7G7rCtuB3a7W71iKTx2kiqMG8Kg==
 
 boolbase@^1.0.0:
   version "1.0.0"

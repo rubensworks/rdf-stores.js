@@ -1,8 +1,7 @@
 import type * as RDF from '@rdfjs/types';
+import { BigMap, BigRecord } from 'big-collections';
 import { DataFactory } from 'rdf-data-factory';
 import { termToString } from 'rdf-string';
-import { ChunkedMap } from '../ChunkedMap';
-import { ChunkedRecord } from '../ChunkedRecord';
 import type { ITermDictionary } from './ITermDictionary';
 
 /**
@@ -13,7 +12,7 @@ interface ILiterals {
    * The language or data type of this set of encodings.
    */
   languageOrDatatype: string | RDF.NamedNode | RDF.DirectionalLanguage;
-  encodings: ChunkedMap<string, number>;
+  encodings: BigMap<string, number>;
 }
 
 /**
@@ -39,9 +38,9 @@ function copyString(value: string): string {
  */
 export class TermDictionaryNumberRecordFullTerms implements ITermDictionary<number> {
   private lastId = 0;
-  private readonly dictionary = new ChunkedRecord<number>();
+  private readonly dictionary = new BigRecord<number>();
   // Blank nodes and literals are keyed by their value, so no key string has to be built for them.
-  private readonly blankNodes = new ChunkedMap<string, number>();
+  private readonly blankNodes = new BigMap<string, number>();
   // Literals without a language by datatype, and literals with a language by language and direction.
   private readonly literalsByDatatype = new Map<string, ILiterals>();
   private readonly literalsByLanguage = new Map<string, ILiterals>();
@@ -81,7 +80,7 @@ export class TermDictionaryNumberRecordFullTerms implements ITermDictionary<numb
         let encoded = this.dictionary.get(key);
         if (encoded === undefined) {
           encoded = this.lastId++;
-          this.dictionary.add(key, encoded);
+          this.dictionary.set(key, encoded);
           this.reverseDictionary[encoded] = term;
         }
         return encoded;
@@ -114,7 +113,7 @@ export class TermDictionaryNumberRecordFullTerms implements ITermDictionary<numb
     if (!literals && create) {
       literals = {
         languageOrDatatype: this.getLanguageOrDatatype(literal.datatype.value, language, direction),
-        encodings: new ChunkedMap(),
+        encodings: new BigMap(),
       };
       groups.set(key, literals);
     }

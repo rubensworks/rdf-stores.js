@@ -36,6 +36,12 @@ describe('TermDictionaryNumberRecordFullTerms', () => {
       expect(dict.encode(DF.namedNode('ex:s3'))).toBe(2);
     });
 
+    it('should encode named nodes with the names of properties of objects', () => {
+      const names = [ 'constructor', 'toString', 'hasOwnProperty', '__proto__' ];
+      expect(names.map(name => dict.encode(DF.namedNode(name)))).toEqual([ 0, 1, 2, 3 ]);
+      expect(names.map((name, encoding) => dict.decode(encoding))).toEqualRdfTermArray(names.map(DF.namedNode));
+    });
+
     it('should encode blank nodes', () => {
       expect(dict.encode(DF.blankNode('bs1'))).toBe(0);
       expect(dict.encode(DF.blankNode('bs2'))).toBe(1);
