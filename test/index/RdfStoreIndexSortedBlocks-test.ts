@@ -495,6 +495,10 @@ describe('RdfStoreIndexSortedBlocks with quoted triples', () => {
     }).features.quotedTripleFiltering).toBe(false);
   });
 
+  it('caches its counts', () => {
+    expect(index.features.cachedCounts).toBe(true);
+  });
+
   it('matches a nested-map index on quoted triple patterns', () => {
     let withResults = 0;
     for (let i = 0; i < 300; i++) {

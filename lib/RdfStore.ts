@@ -101,8 +101,10 @@ export class RdfStore<TE = any, TQ extends RDF.BaseQuad = RDF.Quad> implements R
         new TermOrder(<ITermDictionary<number>> <unknown> options.dictionary, options.termComparator),
     });
     this.indexesWrappedComponentOrders = this.indexesWrapped.map(indexThis => indexThis.componentOrder);
-    this.features.indexDistinctObjectCounts = this.indexesWrappedComponentOrders.some(order => order[2] === 'object' &&
-      order.slice(0, 2).includes('graph') && order.slice(0, 2).includes('predicate'));
+    // Objects are cheap to count if an index orders them after graph and predicate, or caches its counts
+    this.features.indexDistinctObjectCounts = this.indexesWrapped.some(({ componentOrder, index }) =>
+      index.features.cachedCounts === true || (componentOrder[2] === 'object' &&
+        componentOrder.slice(0, 2).includes('graph') && componentOrder.slice(0, 2).includes('predicate')));
     this.indexNodes = options.indexNodes ? new Map() : undefined;
     this.features.indexNodes = Boolean(options.indexNodes);
     this.indexesSupportQuotedPatterns = Boolean(this.dictionary.features.quotedTriples) &&
@@ -125,7 +127,7 @@ export class RdfStore<TE = any, TQ extends RDF.BaseQuad = RDF.Quad> implements R
     indexCombinations?: QuadTermName[][];
     nodes?: true;
   } = {}): RdfStore<number> {
-    const store = new RdfStore<number>({
+    return new RdfStore<number>({
       indexCombinations: options.indexCombinations ?? RdfStore.ORDERED_INDEX_COMBINATIONS,
       indexConstructor: subOptions => new RdfStoreIndexSortedBlocks(subOptions),
       indexNodes: options.nodes,
@@ -133,10 +135,6 @@ export class RdfStore<TE = any, TQ extends RDF.BaseQuad = RDF.Quad> implements R
       dataFactory: new DataFactory(),
       termComparator: options.termComparator,
     });
-    // Without an index for them, the distinct objects of a predicate are counted in one pass over its quads,
-    // which sorted-blocks indexes cache until the store changes
-    store.features.indexDistinctObjectCounts = true;
-    return store;
   }
 
   /**

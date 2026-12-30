@@ -16,6 +16,10 @@ export interface IRdfStoreIndex<TE, TV> {
      * and filtered by the upper store afterwards.
      */
     quotedTripleFiltering?: boolean;
+    /**
+     * If true, this index caches its counts until it changes.
+     */
+    cachedCounts?: boolean;
   };
   /**
    * Set the value for a key (an encoded quad) in the index.
