@@ -125,7 +125,7 @@ export class RdfStore<TE = any, TQ extends RDF.BaseQuad = RDF.Quad> implements R
     indexCombinations?: QuadTermName[][];
     nodes?: true;
   } = {}): RdfStore<number> {
-    return new RdfStore<number>({
+    const store = new RdfStore<number>({
       indexCombinations: options.indexCombinations ?? RdfStore.ORDERED_INDEX_COMBINATIONS,
       indexConstructor: subOptions => new RdfStoreIndexSortedBlocks(subOptions),
       indexNodes: options.nodes,
@@ -133,6 +133,10 @@ export class RdfStore<TE = any, TQ extends RDF.BaseQuad = RDF.Quad> implements R
       dataFactory: new DataFactory(),
       termComparator: options.termComparator,
     });
+    // Without an index for them, the distinct objects of a predicate are counted in one pass over its quads,
+    // which sorted-blocks indexes cache until the store changes
+    store.features.indexDistinctObjectCounts = true;
+    return store;
   }
 
   /**
