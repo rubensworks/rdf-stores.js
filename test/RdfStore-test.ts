@@ -2798,8 +2798,23 @@ describe('RdfStore', () => {
       expect(RdfStore.createDefault().features.indexDistinctObjectCounts).toBe(true);
     });
 
-    it('can not count distinct objects of predicates for ordered stores', () => {
-      expect(RdfStore.createOrdered().features.indexDistinctObjectCounts).toBe(false);
+    it('can count distinct objects of predicates for ordered stores', () => {
+      expect(RdfStore.createOrdered().features.indexDistinctObjectCounts).toBe(true);
+    });
+
+    it('caches the distinct objects of predicates for ordered stores until they change', () => {
+      const store = RdfStore.createOrdered();
+      store.addQuad(DF.quad(DF.namedNode('s1'), DF.namedNode('p'), DF.namedNode('o1')));
+      store.addQuad(DF.quad(DF.namedNode('s2'), DF.namedNode('p'), DF.namedNode('o1')));
+      const terms: QuadTermName[] = [ 'graph', 'predicate', 'object' ];
+      const filters = [ undefined, DF.namedNode('p'), undefined, DF.defaultGraph() ];
+      const spy = jest.spyOn(<any> store.indexesWrapped[1].index, 'countDistinctTermsUncached');
+      expect(store.countDistinctTerms(terms, filters)).toBe(1);
+      expect(store.countDistinctTerms(terms, filters)).toBe(1);
+      expect(spy).toHaveBeenCalledTimes(1);
+      store.addQuad(DF.quad(DF.namedNode('s1'), DF.namedNode('p'), DF.namedNode('o2')));
+      expect(store.countDistinctTerms(terms, filters)).toBe(2);
+      expect(spy).toHaveBeenCalledTimes(2);
     });
 
     each([

@@ -91,7 +91,7 @@ export interface ISortedBlocksCandidates {
  * every quad in the index maps to `true`.
  */
 export class RdfStoreIndexSortedBlocks implements IRdfStoreIndex<number, boolean> {
-  public readonly features: { quotedTripleFiltering: boolean };
+  public readonly features: { quotedTripleFiltering: boolean; cachedCounts: boolean };
 
   public readonly termOrder: TermOrder;
   protected readonly dictionary: ITermDictionary<number>;
@@ -128,7 +128,7 @@ export class RdfStoreIndexSortedBlocks implements IRdfStoreIndex<number, boolean
     this.leaves = [ new Int32Array(this.leafCapacity * 4) ];
     this.dictionary = options.dictionary;
     // Quoted triple patterns are matched against the quoted triples that the dictionary finds for them.
-    this.features = { quotedTripleFiltering: Boolean(options.dictionary.features.quotedTriples) };
+    this.features = { quotedTripleFiltering: Boolean(options.dictionary.features.quotedTriples), cachedCounts: true };
     this.termOrder = options.termOrder ?? new TermOrder(options.dictionary, options.termComparator);
   }
 

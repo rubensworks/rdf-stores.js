@@ -101,8 +101,10 @@ export class RdfStore<TE = any, TQ extends RDF.BaseQuad = RDF.Quad> implements R
         new TermOrder(<ITermDictionary<number>> <unknown> options.dictionary, options.termComparator),
     });
     this.indexesWrappedComponentOrders = this.indexesWrapped.map(indexThis => indexThis.componentOrder);
-    this.features.indexDistinctObjectCounts = this.indexesWrappedComponentOrders.some(order => order[2] === 'object' &&
-      order.slice(0, 2).includes('graph') && order.slice(0, 2).includes('predicate'));
+    // Objects are cheap to count if an index orders them after graph and predicate, or caches its counts
+    this.features.indexDistinctObjectCounts = this.indexesWrapped.some(({ componentOrder, index }) =>
+      index.features.cachedCounts === true || (componentOrder[2] === 'object' &&
+        componentOrder.slice(0, 2).includes('graph') && componentOrder.slice(0, 2).includes('predicate')));
     this.indexNodes = options.indexNodes ? new Map() : undefined;
     this.features.indexNodes = Boolean(options.indexNodes);
     this.indexesSupportQuotedPatterns = Boolean(this.dictionary.features.quotedTriples) &&
