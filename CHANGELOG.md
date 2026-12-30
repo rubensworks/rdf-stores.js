@@ -1,6 +1,12 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+<a name="v2.11.1"></a>
+## [v2.11.1](https://github.com/rubensworks/rdf-stores.js/compare/v2.11.0...v2.11.1) - 2026-12-30
+
+### Fixed
+* [Declare distinct object counts for ordered stores (#68)](https://github.com/rubensworks/rdf-stores.js/commit/839136ce65ffdcc678b2aa833bde23c192243246)
+
 <a name="v2.11.0"></a>
 ## [v2.11.0](https://github.com/rubensworks/rdf-stores.js/compare/v2.10.3...v2.11.0) - 2026-12-09
 
