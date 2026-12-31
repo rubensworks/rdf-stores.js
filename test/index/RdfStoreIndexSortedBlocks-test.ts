@@ -153,6 +153,74 @@ describe('RdfStoreIndexSortedBlocks', () => {
     checkAgainstReference();
   });
 
+  it('keeps the leaves of a batch, which share buffers, apart under later changes', () => {
+    index = new RdfStoreIndexSortedBlocks(options(), { leafCapacity: 4 });
+    const batch = (size: number): Int32Array => {
+      const quads = new Int32Array(size * 4);
+      for (let i = 0; i < size; i++) {
+        const quad = randomQuad();
+        quads.set(quad, i * 4);
+        reference.set(quad, true);
+      }
+      return quads;
+    };
+    index.setAll(batch(1000), 1000);
+    expect(index.leaves.length).toBeGreaterThan(100);
+    expect(index.leaves.every(leaf => leaf.buffer === index.leaves[0].buffer)).toBe(true);
+
+    // Inserts shift quads within leaves and split full ones, and removals empty some leaves.
+    const inserted: EncodedQuadTerms<number>[] = [];
+    for (let i = 0; i < 600; i++) {
+      const quad = randomQuad();
+      expect(index.set(quad, true)).toBe(reference.set(quad, true));
+      inserted.push(quad);
+    }
+    for (let i = 0; i < 1200; i++) {
+      const quad = i % 2 === 0 ? inserted[Math.floor(next() * inserted.length)] : randomQuad();
+      expect(index.remove(quad)).toBe(reference.remove(quad));
+    }
+    checkAgainstReference();
+
+    // A large batch moves all quads into new leaves.
+    index.setAll(batch(800), 800);
+    expect(index.leaves.every(leaf => leaf.buffer === index.leaves[0].buffer)).toBe(true);
+    checkAgainstReference();
+  });
+
+  it('does not keep the buffer of a batch once all its quads are removed', () => {
+    index = new RdfStoreIndexSortedBlocks(options(), { leafCapacity: 4 });
+    const quads = Array.from({ length: 500 }, () => randomQuad());
+    index.setAll(Int32Array.from(quads.flat()), quads.length);
+    expect(index.leaves[0].buffer.byteLength).toBeGreaterThan(64);
+    for (const quad of quads) {
+      index.remove(quad);
+    }
+    expect(index.size).toBe(0);
+    expect(index.leaves).toHaveLength(1);
+    expect(index.leaves[0].buffer.byteLength).toBe(64);
+    expect(index.set(quads[0], true)).toBe(true);
+    expect([ ...index.findEncoded([ undefined, undefined, undefined, undefined ], <any> []) ]).toEqual([ quads[0] ]);
+  });
+
+  it('allocates the leaves of a batch in buffers of a bounded size', () => {
+    // Leaves of 64 bytes, of which 131072 fill a buffer of 8 MiB.
+    index = new RdfStoreIndexSortedBlocks(options(), { leafCapacity: 4 });
+    const leaves: Int32Array[] = (<any> index).allocateLeaves(131_075);
+    expect(leaves).toHaveLength(131_075);
+    expect(leaves.every(leaf => leaf.length === 16)).toBe(true);
+    expect(leaves[0].buffer.byteLength).toBe(8 * 1024 * 1024);
+    expect(leaves[131_071].buffer).toBe(leaves[0].buffer);
+    expect(leaves[131_071].byteOffset).toBe((8 * 1024 * 1024) - 64);
+    expect(leaves[131_072].buffer).not.toBe(leaves[0].buffer);
+    expect(leaves[131_072].buffer.byteLength).toBe(3 * 64);
+
+    // Leaves larger than a buffer each get one of their own.
+    index = new RdfStoreIndexSortedBlocks(options(), { leafCapacity: 1 << 20 });
+    const large: Int32Array[] = (<any> index).allocateLeaves(2);
+    expect(large.map(leaf => leaf.buffer.byteLength)).toEqual([ 16 << 20, 16 << 20 ]);
+    expect(large[0].buffer).not.toBe(large[1].buffer);
+  });
+
   it('seeks keys like a linear scan', () => {
     index = new RdfStoreIndexSortedBlocks(options(), { leafCapacity: 4 });
     for (let i = 0; i < 400; i++) {

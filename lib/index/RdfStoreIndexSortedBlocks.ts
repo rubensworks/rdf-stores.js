@@ -21,6 +21,13 @@ const LOW = 1 - new Uint8Array(new Uint32Array([ 1 ]).buffer)[0];
 const HIGH = 1 - LOW;
 
 /**
+ * The size of the buffers that the leaves of a batch share.
+ * A buffer per leaf makes V8 run many full garbage collections during a large batch, as it counts buffers as
+ * external memory, while a single buffer would stay in memory for as long as any of its leaves does.
+ */
+const LEAF_BUFFER_BYTES = 8 * 1024 * 1024;
+
+/**
  * Tuning options for {@link RdfStoreIndexSortedBlocks}.
  * The defaults come from a parameter sweep over WatDiv (1.1M triples), and should rarely need changing.
  */
@@ -183,24 +190,38 @@ export class RdfStoreIndexSortedBlocks implements IRdfStoreIndex<number, boolean
    */
   private setSorted(sorted: Int32Array, count: number): number {
     const capacity = this.leafCapacity;
-    const leaves: Int32Array[] = [];
-    const sizes: number[] = [];
-    for (let start = 0; start < count; start += capacity) {
+    const leaves = this.allocateLeaves(Math.max(1, Math.ceil(count / capacity)));
+    const sizes: number[] = [ 0 ];
+    for (let start = 0, leaf = 0; start < count; start += capacity, leaf++) {
       const size = Math.min(capacity, count - start);
-      const leaf = new Int32Array(capacity * 4);
-      leaf.set(sorted.subarray(start * 4, (start + size) * 4));
-      leaves.push(leaf);
-      sizes.push(size);
-    }
-    if (leaves.length === 0) {
-      leaves.push(new Int32Array(capacity * 4));
-      sizes.push(0);
+      leaves[leaf].set(sorted.subarray(start * 4, (start + size) * 4));
+      sizes[leaf] = size;
     }
     this.leaves = leaves;
     this.sizes = sizes;
     this.quadCount = count;
     this.version++;
     return count;
+  }
+
+  /**
+   * Allocate empty leaves, which share buffers of at most {@link LEAF_BUFFER_BYTES}.
+   * The buffers are allocated together, for which V8 runs fewer garbage collections than for buffers that are
+   * allocated one by one while the leaves are filled.
+   * @param count The number of leaves.
+   */
+  private allocateLeaves(count: number): Int32Array[] {
+    const length = this.leafCapacity * 4;
+    const leafBytes = length * Int32Array.BYTES_PER_ELEMENT;
+    const leavesPerBuffer = Math.max(1, Math.floor(LEAF_BUFFER_BYTES / leafBytes));
+    const leaves: Int32Array[] = [];
+    for (let start = 0; start < count; start += leavesPerBuffer) {
+      const buffer = new ArrayBuffer(Math.min(leavesPerBuffer, count - start) * leafBytes);
+      for (let offset = 0; offset < buffer.byteLength; offset += leafBytes) {
+        leaves.push(new Int32Array(buffer, offset, length));
+      }
+    }
+    return leaves;
   }
 
   /**
@@ -572,6 +593,9 @@ export class RdfStoreIndexSortedBlocks implements IRdfStoreIndex<number, boolean
     if (size === 1 && this.leaves.length > 1) {
       this.leaves.splice(leaf, 1);
       this.sizes.splice(leaf, 1);
+    } else if (size === 1) {
+      // The last leaf may share its buffer with leaves that were removed, which an empty index must not keep.
+      this.leaves[0] = new Int32Array(this.leafCapacity * 4);
     }
     this.quadCount--;
     this.version++;
@@ -645,13 +669,15 @@ export class RdfStoreIndexSortedBlocks implements IRdfStoreIndex<number, boolean
     const merged: Int32Array[] = [];
     const mergedSizes: number[] = [];
     const capacity = this.leafCapacity;
-    let leaf = new Int32Array(capacity * 4);
+    // Enough leaves for the case that no quad is in both, of which those that are not needed are dropped.
+    const spare = this.allocateLeaves(Math.ceil((this.quadCount + sortedCount) / capacity));
+    let leaf = spare[0];
     let leafSize = 0;
     const push = (data: Int32Array, offset: number): void => {
       if (leafSize === capacity) {
         merged.push(leaf);
         mergedSizes.push(leafSize);
-        leaf = new Int32Array(capacity * 4);
+        leaf = spare[merged.length];
         leafSize = 0;
       }
       const target = leafSize * 4;
