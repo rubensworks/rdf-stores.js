@@ -1,4 +1,6 @@
-import { Readable } from 'node:stream';
+import { PassThrough, Readable } from 'node:stream';
+import { setFlagsFromString } from 'node:v8';
+import { runInNewContext } from 'node:vm';
 import { BindingsFactory } from '@comunica/utils-bindings-factory';
 import type * as RDF from '@rdfjs/types';
 import { DataFactory } from 'rdf-data-factory';
@@ -871,6 +873,82 @@ describe('RdfStore with ordered indexes', () => {
     expect(store.addQuads([ DF.quad(DF.namedNode('ex:new'), DF.namedNode('ex:p'), DF.namedNode('ex:o')) ])).toBe(1);
     expect(store.size).toBe(reference.size + 1);
     expect(store.indexOrders).toEqual(RdfStore.ORDERED_INDEX_COMBINATIONS);
+  });
+
+  describe('importing a stream', () => {
+    const quads = Array.from({ length: 2000 }, (_, i) => DF.quad(
+      DF.namedNode(`ex:s${i}`),
+      DF.namedNode('ex:p'),
+      DF.namedNode(`ex:o${i}`),
+    ));
+    let store: RdfStore<number>;
+    let buffer: WeakRef<Int32Array> | undefined;
+
+    beforeEach(() => {
+      store = RdfStore.createOrdered({ nodes: true });
+      buffer = undefined;
+      // Not a jest mock, as that would keep the buffer in its recorded calls.
+      const encodeInto = (<any> store).encodeInto.bind(store);
+      (<any> store).encodeInto = (quad: RDF.Quad, encoded: Int32Array, offset: number): void => {
+        buffer = new WeakRef(encoded);
+        encodeInto(quad, encoded, offset);
+      };
+    });
+
+    function listenerCounts(stream: Readable): number[] {
+      return [ 'data', 'end', 'close' ].map(event => stream.listenerCount(event));
+    }
+
+    async function isCollected(ref: WeakRef<object>): Promise<boolean> {
+      setFlagsFromString('--expose-gc');
+      const gc = <() => void> runInNewContext('gc');
+      // A weak reference keeps its target during the job that created it.
+      await new Promise(resolve => setImmediate(resolve));
+      gc();
+      return ref.deref() === undefined;
+    }
+
+    it('does not keep the buffer with a stream that has ended', async() => {
+      const stream = Readable.from(quads);
+      store.import(stream);
+      await new Promise(resolve => stream.once('close', resolve));
+      expect(store.size).toBe(2000);
+      expect(listenerCounts(stream)).toEqual([ 0, 0, 0 ]);
+      await expect(isCollected(buffer!)).resolves.toBe(true);
+      expect(stream.readableEnded).toBe(true);
+    });
+
+    it('does not keep the buffer with a stream that is destroyed by an error', async() => {
+      const stream = new PassThrough({ objectMode: true });
+      const error = new Promise(resolve => stream.once('error', resolve));
+      const close = new Promise(resolve => stream.once('close', resolve));
+      store.import(stream);
+      for (const quad of quads) {
+        stream.write(quad);
+      }
+      await new Promise(resolve => setImmediate(resolve));
+      stream.destroy(new Error('failure'));
+      await expect(error).resolves.toEqual(new Error('failure'));
+      await close;
+      expect(store.size).toBe(0);
+      expect(listenerCounts(stream)).toEqual([ 0, 0, 0 ]);
+      await expect(isCollected(buffer!)).resolves.toBe(true);
+      expect(stream.destroyed).toBe(true);
+    });
+
+    it('still adds the quads of a stream that emits an error and then ends', async() => {
+      const stream = new PassThrough({ objectMode: true });
+      stream.on('error', () => {
+        // Ignored, like a lenient parser would.
+      });
+      store.import(stream);
+      stream.write(quads[0]);
+      stream.emit('error', new Error('failure'));
+      stream.end(quads[1]);
+      await new Promise(resolve => stream.once('close', resolve));
+      expect(store.size).toBe(2);
+      expect(listenerCounts(stream)).toEqual([ 0, 0, 0 ]);
+    });
   });
 
   it('adds quads one by one when an index can not take batches', async() => {

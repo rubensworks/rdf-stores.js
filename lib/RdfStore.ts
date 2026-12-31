@@ -424,7 +424,7 @@ export class RdfStore<TE = any, TQ extends RDF.BaseQuad = RDF.Quad> implements R
     // in the store by the time the caller sees the end.
     let buffer = new Int32Array(4096);
     let count = 0;
-    stream.on('data', (quad: TQ) => {
+    const onData = (quad: TQ): void => {
       if ((count + 1) * 4 > buffer.length) {
         const grown = new Int32Array(buffer.length * 2);
         grown.set(buffer);
@@ -432,10 +432,22 @@ export class RdfStore<TE = any, TQ extends RDF.BaseQuad = RDF.Quad> implements R
       }
       this.encodeInto(quad, buffer, count * 4);
       count++;
-    });
-    stream.on('end', () => {
+    };
+    const onEnd = (): void => {
       this.addEncodedQuads(buffer, count);
-    });
+      release();
+    };
+    // Node streams keep their listeners once they are done, which would keep the buffer as long as the stream.
+    const release = (): void => {
+      buffer = new Int32Array(0);
+      stream.removeListener('data', onData);
+      stream.removeListener('end', onEnd);
+      stream.removeListener('close', release);
+    };
+    stream.on('data', onData);
+    stream.on('end', onEnd);
+    // A stream that is destroyed, also on an error, closes without ending.
+    stream.on('close', release);
     return stream;
   }
 
