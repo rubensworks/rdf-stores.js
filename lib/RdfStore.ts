@@ -446,7 +446,6 @@ export class RdfStore<TE = any, TQ extends RDF.BaseQuad = RDF.Quad> implements R
     };
     stream.on('data', onData);
     stream.on('end', onEnd);
-    // A stream that is destroyed, also on an error, closes without ending.
     stream.on('close', release);
     return stream;
   }
