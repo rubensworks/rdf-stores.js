@@ -21,7 +21,7 @@ const LOW = 1 - new Uint8Array(new Uint32Array([ 1 ]).buffer)[0];
 const HIGH = 1 - LOW;
 
 /**
- * The maximum size of the buffers that the leaves of a batch share, as a buffer per leaf causes many full GCs.
+ * The maximum size of the shared leaf batch buffers, to avoid too many GCs.
  */
 const LEAF_BUFFER_BYTES = 8 * 1024 * 1024;
 
