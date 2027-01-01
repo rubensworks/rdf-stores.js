@@ -21,9 +21,7 @@ const LOW = 1 - new Uint8Array(new Uint32Array([ 1 ]).buffer)[0];
 const HIGH = 1 - LOW;
 
 /**
- * The size of the buffers that the leaves of a batch share.
- * A buffer per leaf makes V8 run many full garbage collections during a large batch, as it counts buffers as
- * external memory, while a single buffer would stay in memory for as long as any of its leaves does.
+ * The maximum size of the buffers that the leaves of a batch share, as a buffer per leaf causes many full GCs.
  */
 const LEAF_BUFFER_BYTES = 8 * 1024 * 1024;
 
@@ -205,9 +203,7 @@ export class RdfStoreIndexSortedBlocks implements IRdfStoreIndex<number, boolean
   }
 
   /**
-   * Allocate empty leaves, which share buffers of at most {@link LEAF_BUFFER_BYTES}.
-   * The buffers are allocated together, for which V8 runs fewer garbage collections than for buffers that are
-   * allocated one by one while the leaves are filled.
+   * Allocate empty leaves, which share buffers of at most {@link LEAF_BUFFER_BYTES} that are allocated together.
    * @param count The number of leaves.
    */
   private allocateLeaves(count: number): Int32Array[] {
@@ -669,7 +665,7 @@ export class RdfStoreIndexSortedBlocks implements IRdfStoreIndex<number, boolean
     const merged: Int32Array[] = [];
     const mergedSizes: number[] = [];
     const capacity = this.leafCapacity;
-    // Enough leaves for the case that no quad is in both, of which those that are not needed are dropped.
+    // Enough leaves for the case that no quad is in both.
     const spare = this.allocateLeaves(Math.ceil((this.quadCount + sortedCount) / capacity));
     let leaf = spare[0];
     let leafSize = 0;
