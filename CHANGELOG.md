@@ -1,6 +1,13 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+<a name="v2.11.2"></a>
+## [v2.11.2](https://github.com/rubensworks/rdf-stores.js/compare/v2.11.1...v2.11.2) - 2027-01-02
+
+### Changed
+* [Allocate batch leaves in shared buffers (#70)](https://github.com/rubensworks/rdf-stores.js/commit/d75d0d052982fde5e7763f87c9cec96ea4e3abf2)
+* [Release import buffer once stream is done (#69)](https://github.com/rubensworks/rdf-stores.js/commit/e15580b2d94285c64b13609038923a4576297bb1)
+
 <a name="v2.11.1"></a>
 ## [v2.11.1](https://github.com/rubensworks/rdf-stores.js/compare/v2.11.0...v2.11.1) - 2026-12-30
 
